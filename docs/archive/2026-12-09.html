@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>晨間市場戰報 · 2026-12-09</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1a2337;
+      --border: #243047;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --up: #f87171;
+      --up-bg: rgba(248, 113, 113, 0.14);
+      --down: #34d399;
+      --down-bg: rgba(52, 211, 153, 0.14);
+      --neutral-bg: rgba(148, 163, 184, 0.16);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 42%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px 16px 56px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .brand h1 { margin: 0; font-size: 1.55rem; letter-spacing: 0.02em; }
+    .brand .meta { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    select.archive-select {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 12px; font-size: 0.9rem; cursor: pointer;
+    }
+    .legend-chip {
+      font-size: 0.78rem; color: var(--muted); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px;
+    }
+    .legend-chip .up { color: var(--up); }
+    .legend-chip .down { color: var(--down); }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.96));
+      border: 1px solid #334155; border-radius: var(--radius); padding: 20px 22px; margin-bottom: 26px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .hero-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .hero h2 { margin: 0; font-size: 1.15rem; }
+    .hero p { margin: 0 0 10px; color: #e2e8f0; font-size: 0.98rem; }
+    .takeaway-list { margin: 10px 0 0; padding-left: 20px; color: #cbd5e1; }
+    .takeaway-list li { margin-bottom: 6px; }
+
+    section { margin-bottom: 32px; }
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .sec-head h2 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+    .sec-sub { font-size: 0.85rem; color: var(--muted); }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .grid-4, .grid-5 { grid-template-columns: 1fr; }
+      .hide-sm { display: none; }
+    }
+
+    .metric-card, .hw-card, .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 16px;
+    }
+    .metric-card.highlight { border-color: rgba(56, 189, 248, 0.45); background: linear-gradient(180deg, #132036, var(--surface)); }
+    .metric-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .metric-title { font-weight: 700; font-size: 0.96rem; }
+    .metric-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .metric-val { font-size: 1.48rem; font-weight: 800; margin: 10px 0 4px; font-variant-numeric: tabular-nums; }
+    .metric-delta { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 600; flex-wrap: wrap; }
+    .metric-foot { font-size: 0.76rem; color: var(--muted); margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 6px; }
+    .spark { width: 92px; height: 28px; flex-shrink: 0; }
+
+    .hw-name { font-weight: 700; font-size: 1rem; }
+    .hw-code { font-size: 0.8rem; color: var(--accent); font-weight: 600; }
+    .hw-price { font-size: 1.32rem; font-weight: 800; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
+    .hw-night { font-size: 0.8rem; font-weight: 700; margin-top: 6px; }
+    .hw-desc { font-size: 0.76rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+    .flat { color: var(--muted); }
+    .muted { color: var(--muted); }
+
+    .pill {
+      display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+    }
+    .pill.up, .badge-up { background: var(--up-bg); color: var(--up); }
+    .pill.down, .badge-down { background: var(--down-bg); color: var(--down); }
+    .pill.flat, .badge-neutral { background: var(--neutral-bg); color: #cbd5e1; }
+    .badge-cat { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+
+    .chart-panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px; margin-bottom: 16px;
+    }
+    .chart-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .chart-title { font-weight: 700; font-size: 0.98rem; }
+    .chart-wrap { position: relative; height: 290px; width: 100%; }
+    @media (max-width: 560px) { .chart-wrap { height: 240px; } }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 8px; padding: 5px 11px; font-size: 0.82rem; cursor: pointer; font-weight: 600;
+    }
+    .tab-btn.active { background: rgba(56, 189, 248, 0.18); color: var(--accent); border-color: var(--accent); }
+
+    .macro-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .macro-chip {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; display: flex; align-items: center; gap: 8px; font-size: 0.85rem;
+    }
+    .macro-name { color: var(--muted); }
+    .macro-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    table.data-table th, table.data-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.data-table th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+    table.data-table td.num, table.data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .ai-note {
+      background: rgba(56, 189, 248, 0.08); border-left: 3px solid var(--accent);
+      border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.93rem; color: #e2e8f0;
+    }
+
+    .post-grid, .news-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 768px) { .post-grid, .news-grid { grid-template-columns: 1fr; } }
+    .post-card, .news-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;
+    }
+    .post-card h4, .news-card h4 { margin: 8px 0 6px; font-size: 0.98rem; line-height: 1.45; }
+    .post-card p, .news-card p { margin: 0; font-size: 0.88rem; color: #cbd5e1; }
+    .post-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.78rem; }
+
+    .sub-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-top: 12px; }
+    .sub-box h4 { margin: 0 0 8px; font-size: 0.95rem; }
+    details.raw-toggle { margin-top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; }
+    details.raw-toggle summary { cursor: pointer; font-weight: 600; color: var(--accent); font-size: 0.9rem; }
+
+    ul.news-ul { list-style: none; padding: 0; margin: 10px 0 0; }
+    ul.news-ul li { padding: 8px 0; border-bottom: 1px solid rgba(36, 48, 71, 0.7); font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+    ul.news-ul li:last-child { border-bottom: none; }
+    .src-tag { font-size: 0.74rem; background: var(--surface-2); color: var(--muted); padding: 2px 7px; border-radius: 6px; flex-shrink: 0; }
+    .time-tag { font-size: 0.76rem; margin-left: auto; }
+
+    footer {
+      margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border);
+      text-align: center; color: var(--muted); font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>📊 晨間市場戰報 · 2026-12-09</h1>
+        <div class="meta">更新時間：2026-12-09 23:16 TST ｜ 自動化每日產出（Antigravity × GitHub Pages）</div>
+      </div>
+      <div class="controls">
+        <span class="legend-chip"><span class="up">▲ 紅漲</span> / <span class="down">▼ 綠跌</span>（台灣慣例）</span>
+        <select class="archive-select" aria-label="歷史早報" onchange="if(this.value) location.href=this.value">
+          <option value="../index.html" selected>2026-12-09（最新）</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="hero">
+      <div class="hero-head">
+        <h2>⚡ 開盤前重點總結</h2>
+        <span class="pill badge-up">偏多反彈（留意聯準會決議）</span>
+      </div>
+      <p>費城半導體強彈 2.18% 領漲美股，輝達、超微與台積電 ADR 同步走揚，點燃台指期夜盤飆漲 770 點（+1.99%）重返 39,394 點、台積電期貨夜盤漲至 2,150 元（+1.65%）。市場聚焦聯準會利率決議、川普公開致函施壓聯準會降息，以及台積電明日除息後的填息動能。</p>
+      <ul class="takeaway-list"><li>半導體強勢領軍：費半大漲 +2.18%（9,128.42），AMD +2.92%、NVDA +1.79%、TSM ADR +0.60%，VIX 恐慌指數同步回落近 5% 至 20.74。</li><li>台指期夜盤強拉重返 39K：臺指期近月夜盤大漲 +770 點至 39,394（最高 39,550），台積電期貨夜盤漲 +35 元至 2,150；TSM ADR 折算台幣 2,242.4 元，較現貨溢價 +5.77%。</li><li>五大權值股昨日修正後迎反彈契機：廣達（2382）昨日逆勢收紅 +0.75%，聯發科（2454）與台達電（2308）昨日回檔逾 3～4%，隨美股 AI／半導體反攻可望觀察反彈力道；台積電（2330）明日除息預估影響加權指數約 55.62 點。</li><li>川普於 Truth Social 公開喊話聯準會理事會，直指現行利率水準「難以為繼」，市場在『超級星期四』聯準會決議前仍須防範盤中劇烈震盪。</li></ul>
+    </div>
+
+    <!-- 1. 美股表現與走勢 -->
+    <section id="us-market">
+      <div class="sec-head">
+        <h2>🇺🇸 美股表現與走勢</h2>
+        <span class="sec-sub">四大指數、AI／半導體指標股與總經指標</span>
+      </div>
+      <div class="ai-note"><strong>AI 盤後解讀：</strong>美股四大指數全面收紅／走揚，資金明顯回流半導體與 AI 硬體族群：費城半導體大漲 +2.18% 表現最強，那斯達克漲 +0.38%，道瓊與標普 500 分別上漲 +0.25% 與 +0.27%。個股方面，AMD（+2.92%）、輝達（+1.79%）、博通（+0.69%）與台積電 ADR（+0.60%）同步反彈，緩解近 5 日跌勢；軟體權值股微軟（-2.93%）與蘋果（-0.33%）則相對偏弱。總經指標上，美國 10 年期公債殖利率略回落至 4.98%、VIX 大降 4.99% 至 20.74，風險偏好顯著回溫。</div>
+      <div class="grid-4">
+        <div class="metric-card">
+          <div class="metric-top">
+            <div>
+              <div class="metric-title">道瓊工業</div>
+              <div class="metric-sub">^DJI · 2026-12-09</div>
+            </div>
+            <svg class="spark" viewBox="0 0 110 32" preserveAspectRatio="none"><polyline fill="none" stroke="#f87171" stroke-width="2" points="0.0,29.0 10.0,22.4 20.0,19.8 30.0,10.5 40.0,9.8 50.0,8.0 60.0,3.0 70.0,4.6 80.0,10.8 90.0,16.1 100.0,11.1 110.0,9.1"/></svg>
+          </div>
+          <div class="metric-val">50,867.23</div>
+          <div class="metric-delta up">
+            <span>+128.43</span>
+            <span class="pill up">+0.25%</span>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-top">
+            <div>
+              <div class="metric-title">標普 500</div>
+              <div class="metric-sub">^GSPC · 2026-12-09</div>
+            </div>
+            <svg class="spark" viewBox="0 0 110 32" preserveAspectRatio="none"><polyline fill="none" stroke="#f87171" stroke-width="2" points="0.0,22.7 10.0,26.9 20.0,29.0 30.0,15.6 40.0,10.1 50.0,3.2 60.0,3.5 70.0,3.0 80.0,15.7 90.0,24.4 100.0,20.3 110.0,18.1"/></svg>
+          </div>
+          <div class="metric-val">7,276.77</div>
+          <div class="metric-delta up">
+            <span>+19.69</span>
+            <span class="pill up">+0.27%</span>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-top">
+            <div>
+              <div class="metric-title">那斯達克</div>
+              <div class="metric-sub">^IXIC · 2026-12-09</div>
+            </div>
+            <svg class="spark" viewBox="0 0 110 32" preserveAspectRatio="none"><polyline fill="none" stroke="#f87171" stroke-width="2" points="0.0,18.2 10.0,25.8 20.0,29.0 30.0,17.4 40.0,9.9 50.0,3.0 60.0,5.4 70.0,3.6 80.0,16.1 90.0,23.9 100.0,19.6 110.0,17.6"/></svg>
+          </div>
+          <div class="metric-val">24,118.04</div>
+          <div class="metric-delta up">
+            <span>+91.94</span>
+            <span class="pill up">+0.38%</span>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-top">
+            <div>
+              <div class="metric-title">費城半導體</div>
+              <div class="metric-sub">^SOX · 2026-12-09</div>
+            </div>
+            <svg class="spark" viewBox="0 0 110 32" preserveAspectRatio="none"><polyline fill="none" stroke="#f87171" stroke-width="2" points="0.0,11.8 10.0,27.8 20.0,29.0 30.0,20.3 40.0,14.9 50.0,5.5 60.0,11.0 70.0,3.0 80.0,16.6 90.0,24.4 100.0,25.6 110.0,21.5"/></svg>
+          </div>
+          <div class="metric-val">9,128.42</div>
+          <div class="metric-delta up">
+            <span>+194.60</span>
+            <span class="pill up">+2.18%</span>
+          </div>
+        </div></div>
+      <div class="macro-bar">
+        <div class="macro-chip">
+          <span class="macro-name">美國 10 年期公債殖利率</span>
+          <span class="macro-val">4.98%</span>
+          <span class="macro-chg down">-0.42%</span>
+        </div>
+        <div class="macro-chip">
+          <span class="macro-name">美元指數 DXY</span>
+          <span class="macro-val">104.62</span>
+          <span class="macro-chg down">-0.11%</span>
+        </div>
+        <div class="macro-chip">
+          <span class="macro-name">VIX 恐慌指數</span>
+          <span class="macro-val">20.74</span>
+          <span class="macro-chg down">-4.99%</span>
+        </div>
+        <div class="macro-chip">
+          <span class="macro-name">美元／台幣匯率</span>
+          <span class="macro-val">33.01TWD</span>
+          <span class="macro-chg up">+0.15%</span>
+        </div></div>
+
+      <div class="chart-panel">
+        <div class="chart-header">
+          <span class="chart-title">美股四大指數相對漲跌幅走勢圖（基準 = 0%）</span>
+          <div class="tabs" id="usChartTabs">
+            <button class="tab-btn active" data-mode="intraday">近期分時走勢</button>
+            <button class="tab-btn" data-mode="daily">近 1 個月走勢</button>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="usChart"></canvas></div>
+      </div>
+
+      <div class="panel">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>美股關鍵指標股</th>
+              <th class="hide-sm">台股關聯</th>
+              <th class="num">最新價 (USD)</th>
+              <th class="num">單日漲跌</th>
+              <th class="num hide-sm">近 5 日</th>
+            </tr>
+          </thead>
+          <tbody>
+        <tr>
+          <td><strong>台積電 ADR</strong> <span class="muted">TSM</span></td>
+          <td class="muted hide-sm">晶圓代工指標</td>
+          <td class="num">339.65</td>
+          <td class="num up">+0.60%</td>
+          <td class="num down hide-sm">-8.35%</td>
+        </tr>
+        <tr>
+          <td><strong>輝達 NVIDIA</strong> <span class="muted">NVDA</span></td>
+          <td class="muted hide-sm">AI 伺服器核心</td>
+          <td class="num">132.19</td>
+          <td class="num up">+1.79%</td>
+          <td class="num down hide-sm">-12.88%</td>
+        </tr>
+        <tr>
+          <td><strong>蘋果 Apple</strong> <span class="muted">AAPL</span></td>
+          <td class="muted hide-sm">鴻海／台積供應鏈</td>
+          <td class="num">352.87</td>
+          <td class="num down">-0.33%</td>
+          <td class="num up hide-sm">+0.55%</td>
+        </tr>
+        <tr>
+          <td><strong>超微 AMD</strong> <span class="muted">AMD</span></td>
+          <td class="muted hide-sm">半導體／AI GPU</td>
+          <td class="num">431.20</td>
+          <td class="num up">+2.92%</td>
+          <td class="num down hide-sm">-5.80%</td>
+        </tr>
+        <tr>
+          <td><strong>博通 Broadcom</strong> <span class="muted">AVGO</span></td>
+          <td class="muted hide-sm">AI ASIC／網通</td>
+          <td class="num">314.18</td>
+          <td class="num up">+0.69%</td>
+          <td class="num down hide-sm">-7.69%</td>
+        </tr>
+        <tr>
+          <td><strong>微軟 Microsoft</strong> <span class="muted">MSFT</span></td>
+          <td class="muted hide-sm">雲端資本支出</td>
+          <td class="num">462.91</td>
+          <td class="num down">-2.93%</td>
+          <td class="num down hide-sm">-2.86%</td>
+        </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. 台股夜盤與五大權值股 -->
+    <section id="tw-night">
+      <div class="sec-head">
+        <h2>🇹🇼 台股夜盤與五大權值股</h2>
+        <span class="sec-sub">台指期夜盤、台積電期貨夜盤／ADR、台積電・鴻海・聯發科・台達電・廣達</span>
+      </div>
+      <div class="ai-note"><strong>AI 開盤前瞻：</strong>台股前日現貨量縮下跌 343.52 點收 38,633.29，但夜盤受惠費半強彈出現報復性急拉，台指期夜盤大漲 +770 點站上 39,394 點，台積電期貨夜盤同步大漲 +35 元來到 2,150 元，開盤跳空收復失土的機率極高。五大權值股中：台積電（2330）除有夜盤期貨與 ADR 5.77% 溢價撐腰外，明日除息為盤面焦點；廣達（2382）前日已率先逆勢收紅 +0.75%，搭配 NVDA 反彈延續性佳；鴻海（2317）、台達電（2308）與前日重挫 4.5% 的聯發科（2454），則可觀察外資是否隨費半強彈同步回補。</div>
+      <div class="grid-4">
+        <div class="metric-card highlight">
+          <div class="metric-top">
+            <div>
+              <div class="metric-title">臺指期126（台指期夜盤（盤後））</div>
+              <div class="metric-sub">TXFL6-M · 量 29,613 口</div>
+            </div>
+          </div>
+          <div class="metric-val">39,394</div>
+          <div class="metric-delta up">
+            <span>+770 點</span>
+            <span class="pill up">+1.99%</span>
+          </div>
+          <div class="metric-foot">參考價 38,624 · 高 39,550 / 低 38,527</div>
+        </div>
+        <div class="metric-card highlight">
+          <div class="metric-top">
+            <div>
+              <div class="metric-title">台積電期貨126（夜盤）</div>
+              <div class="metric-sub">CDFL6-M · 量 1,520 口</div>
+            </div>
+          </div>
+          <div class="metric-val">2,150</div>
+          <div class="metric-delta up">
+            <span>+35.0 元</span>
+            <span class="pill up">+1.65%</span>
+          </div>
+          <div class="metric-foot">參考價 2,115 · 高 2,162 / 低 2,111</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-top">
+            <div>
+              <div class="metric-title">台積電 ADR 換算（TSM）</div>
+              <div class="metric-sub">USD 339.65 · 匯率 33.01</div>
+            </div>
+          </div>
+          <div class="metric-val">NT$ 2,242.4</div>
+          <div class="metric-delta up">
+            <span>ADR +0.60%</span>
+            <span class="pill up">較現貨溢價 +5.77%</span>
+          </div>
+          <div class="metric-foot">台積電現貨前收 2,120 元（1 ADR = 5 股）</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-top">
+            <div>
+              <div class="metric-title">台灣加權指數（前日現貨）</div>
+              <div class="metric-sub">^TWII · 2026-12-09</div>
+            </div>
+          </div>
+          <div class="metric-val">38,633.29</div>
+          <div class="metric-delta down">
+            <span>-343.52</span>
+            <span class="pill down">-0.88%</span>
+          </div>
+          <div class="metric-foot">小臺指夜盤：39,394 (+1.99%)</div>
+        </div></div>
+
+      <div class="chart-panel">
+        <div class="chart-header">
+          <span class="chart-title" id="nightChartTitle">台指期夜盤 1 分鐘走勢圖（虛線 = 參考價）</span>
+          <div class="tabs" id="nightChartTabs">
+            <button class="tab-btn active" data-sym="txf">台指期夜盤</button>
+            <button class="tab-btn" data-sym="tsmc_fut">台積電期貨夜盤</button>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="nightChart"></canvas></div>
+      </div>
+
+      <div class="chart-panel">
+        <div class="chart-header">
+          <span class="chart-title">五大權值股近 1 個月相對走勢對比（%）</span>
+          <span class="sec-sub">2330 台積電 · 2317 鴻海 · 2454 聯發科 · 2308 台達電 · 2382 廣達</span>
+        </div>
+        <div class="chart-wrap"><canvas id="hwChart"></canvas></div>
+      </div>
+
+      <div class="grid-5">
+        <div class="hw-card">
+          <div class="metric-top">
+            <div>
+              <div class="hw-name">台積電 <span class="hw-code">2330</span></div>
+              <div class="metric-sub">收盤 2026-12-09</div>
+            </div>
+            <svg class="spark" viewBox="0 0 110 32" preserveAspectRatio="none"><polyline fill="none" stroke="#34d399" stroke-width="2" points="0.0,20.7 7.9,29.0 15.7,26.5 23.6,10.0 31.4,16.6 39.3,17.0 47.1,14.1 55.0,5.9 62.9,5.9 70.7,3.4 78.6,3.0 86.4,7.5 94.3,17.4 102.1,18.3 110.0,19.1"/></svg>
+          </div>
+          <div class="hw-price">NT$ 2,120.0</div>
+          <div class="metric-delta down">
+            <span>單日 -0.47%</span>
+            <span class="muted">｜ 5日 -8.23%</span>
+          </div>
+          <div class="hw-night up">期貨夜盤：2,150 (+1.65%)</div>
+          <div class="hw-desc">半導體晶圓代工龍頭，搭配夜盤期貨與 TSM ADR 觀察</div>
+        </div>
+        <div class="hw-card">
+          <div class="metric-top">
+            <div>
+              <div class="hw-name">鴻海 <span class="hw-code">2317</span></div>
+              <div class="metric-sub">收盤 2026-12-09</div>
+            </div>
+            <svg class="spark" viewBox="0 0 110 32" preserveAspectRatio="none"><polyline fill="none" stroke="#34d399" stroke-width="2" points="0.0,11.9 7.9,24.3 15.7,29.0 23.6,4.8 31.4,28.4 39.3,16.6 47.1,13.6 55.0,3.6 62.9,4.8 70.7,7.7 78.6,3.0 86.4,8.9 94.3,19.5 102.1,16.0 110.0,17.8"/></svg>
+          </div>
+          <div class="hw-price">NT$ 215.5</div>
+          <div class="metric-delta down">
+            <span>單日 -0.69%</span>
+            <span class="muted">｜ 5日 -3.79%</span>
+          </div>
+          
+          <div class="hw-desc">AI 伺服器機櫃與蘋果最大代工夥伴</div>
+        </div>
+        <div class="hw-card">
+          <div class="metric-top">
+            <div>
+              <div class="hw-name">聯發科 <span class="hw-code">2454</span></div>
+              <div class="metric-sub">收盤 2026-12-09</div>
+            </div>
+            <svg class="spark" viewBox="0 0 110 32" preserveAspectRatio="none"><polyline fill="none" stroke="#34d399" stroke-width="2" points="0.0,17.1 7.9,29.0 15.7,18.2 23.6,6.5 31.4,19.5 39.3,17.6 47.1,18.4 55.0,8.3 62.9,3.0 70.7,10.5 78.6,8.3 86.4,13.0 94.3,17.0 102.1,15.4 110.0,20.8"/></svg>
+          </div>
+          <div class="hw-price">NT$ 3,605.0</div>
+          <div class="metric-delta down">
+            <span>單日 -4.50%</span>
+            <span class="muted">｜ 5日 -8.15%</span>
+          </div>
+          
+          <div class="hw-desc">手機晶片與 ASIC 指標，受費半情緒影響高</div>
+        </div>
+        <div class="hw-card">
+          <div class="metric-top">
+            <div>
+              <div class="hw-name">台達電 <span class="hw-code">2308</span></div>
+              <div class="metric-sub">收盤 2026-12-09</div>
+            </div>
+            <svg class="spark" viewBox="0 0 110 32" preserveAspectRatio="none"><polyline fill="none" stroke="#34d399" stroke-width="2" points="0.0,21.2 7.9,29.0 15.7,22.0 23.6,14.6 31.4,17.0 39.3,11.9 47.1,11.5 55.0,8.4 62.9,8.4 70.7,11.5 78.6,3.0 86.4,5.7 94.3,15.0 102.1,15.4 110.0,18.1"/></svg>
+          </div>
+          <div class="hw-price">NT$ 1,040.0</div>
+          <div class="metric-delta down">
+            <span>單日 -3.26%</span>
+            <span class="muted">｜ 5日 -7.56%</span>
+          </div>
+          
+          <div class="hw-desc">AI 伺服器電源與散熱解決方案龍頭</div>
+        </div>
+        <div class="hw-card">
+          <div class="metric-top">
+            <div>
+              <div class="hw-name">廣達 <span class="hw-code">2382</span></div>
+              <div class="metric-sub">收盤 2026-12-09</div>
+            </div>
+            <svg class="spark" viewBox="0 0 110 32" preserveAspectRatio="none"><polyline fill="none" stroke="#f87171" stroke-width="2" points="0.0,20.0 7.9,29.0 15.7,24.7 23.6,3.0 31.4,21.3 39.3,4.3 47.1,6.8 55.0,7.3 62.9,8.1 70.7,10.7 78.6,6.8 86.4,13.7 94.3,20.5 102.1,16.6 110.0,14.9"/></svg>
+          </div>
+          <div class="hw-price">NT$ 268.5</div>
+          <div class="metric-delta up">
+            <span>單日 +0.75%</span>
+            <span class="muted">｜ 5日 -1.83%</span>
+          </div>
+          
+          <div class="hw-desc">AI 伺服器主力組裝廠，連動 NVDA／微軟</div>
+        </div></div>
+    </section>
+
+    <!-- 3. 川普社群發文 -->
+    <section id="trump">
+      <div class="sec-head">
+        <h2>📣 川普社群最新動態（Truth Social）</h2>
+        <span class="sec-sub">鎖定影響股市、關稅、聯準會與科技產業之發言</span>
+      </div>
+      <div class="post-grid">
+            <article class="post-card">
+              <div class="post-meta">
+                <span class="pill badge-neutral">中性關注（波動加劇）</span>
+                <span class="muted">12/09 08:26</span>
+                <a href="https://www.trumpstruth.org/statuses/43913" target="_blank" rel="noopener">查看原文 ↗</a>
+              </div>
+              <h4>川普公開致函聯準會理事會：現行利率數字難以為繼</h4>
+              <p>川普在 Truth Social 發文直接點名聯準會理事會成員（Members of the Federal Reserve Board），批評現行利率水準對美國「不可持續」，加上媒體披露其幕僚同步致函聯準會施壓降息，並高喊「通膨不存在」。市場高度警戒白宮與聯準會獨立性角力，短線恐加劇美債殖利率與股市波動。</p>
+            </article>
+            <article class="post-card">
+              <div class="post-meta">
+                <span class="pill badge-neutral">中性關注</span>
+                <span class="muted">12/09 09:23</span>
+                <a href="https://www.trumpstruth.org/statuses/43915" target="_blank" rel="noopener">查看原文 ↗</a>
+              </div>
+              <h4>關稅政策與 AI 需求拉鋸：美國對台貿易逆差創高、半導體關稅受矚目</h4>
+              <p>財經新聞指出，即便川普關稅陰影仍在，強勁的 AI 伺服器與晶片需求仍推升美國對台貿易逆差達 253 億美元創新高；同時市場持續消化川普對海外半導體產能（含點名韓國大廠）的 300% 關稅談話，台灣具美國廠布局的半導體與散熱供應鏈成為資金關注焦點。</p>
+            </article>
+            <article class="post-card">
+              <div class="post-meta">
+                <span class="pill badge-neutral">中性</span>
+                <span class="muted">12/09 08:48</span>
+                <a href="https://www.trumpstruth.org/statuses/43917" target="_blank" rel="noopener">查看原文 ↗</a>
+              </div>
+              <h4>白宮人事異動與國會地方選區背書</h4>
+              <p>川普於 Truth Social 陸續宣布白宮通訊團隊高層 Steven Cheung 與政治主任 Matt Brasseaux 將於月底卸任，並針對路易斯安那州第 5、第 6 國會選區候選人表態背書。屬政治與人事動態，對金融市場直接衝擊有限。</p>
+            </article></div>
+      <div class="sub-box"><h4>相關財經快訊</h4><ul class="news-ul"><li><span class="muted">[12/09 09:23]</span> <a href="https://news.google.com/rss/articles/CBMimARBVV95cUxOVkhhSW9xOWJGMzVsSC1QNkNKb1BfbjgxaWstVlNVQzBYbjFDWmt1c2U2c1VBeGhQM05fOUp6LWttaktUbURtWkVyZFpCVkVwSTlKT29YbExSdGdIRm91Y1FQRUt2UEstUTBSYS1Hby11Sm80ZWtIWklkbGhvRlhTYmpCMnZyMkNVbU1iTEtXZ1o3MDNtNmpMdjYzWVBqY3ZfNnE3dEpqenRoRDhPTDNNQ1I2Ql9fVnAwM0IteVM0WS1xQW01WjBRejRYZXlGLXlXWmxtRkUxRTJUQ05xaURPeG5ITmk2NXpEUnpJaklUa0ptVmxvRzFNbC1TTFA1NXZrdnYyNnlkbHd6NHNoOXBWdTFqNWFKWVh2N0RoSHFmUmRha2s1dmROZ1ZyNWNQRk1nQWFkcDFuS3FscVJ4MlJMYzdqY2JKa1Q5bnRrbFE4ck5Hb0F0SHBKQ2JsQWRNcEZwOS1XbVhhbGRZNXZZUjdzaU5lOEZlbk5VNFd5OVE3dnZtYXV0b0tVZC14LUdDODdGN0Y3WlpweUREXzNPN2NtdjY4NHA4NEx6U09rN3U2SEVLWlRoT0hmelhhX2Jvb2poSWEwWGxMcGhMSTFqRnA2US1BbENqREp0d3Zsekw1Q04teGIwUHRUd3NlVWI0SE9xcDF5VFlxRDVvVExDZkpEMGZDXzJTeS15UUhTR1Bid3JvSkJCdlJtaQ?oc=5" target="_blank" rel="noopener">川普關稅擋不住AI需求！美國對台貿易逆差253億美元創新高 超越中國、10月進口金額再破紀錄 - Yahoo股市</a></li><li><span class="muted">[12/09 13:47]</span> <a href="https://news.google.com/rss/articles/CBMiwgVBVV95cUxQMFpKSGdPOE5QU3ZUc25kbWtFV29XQnVBSGQxMUJpSUhoSWxObHJ5ODBid0J2RW1xR3Jya1ZnYkpzdEhvTzUtM0xHWmVua2lSNHNOYml2WVpsOTZYWnNESFdzUmVlUkotZEF0amJ1MDJiSDBsY0I5R0Z6b3A4UTVfLTNSMHRWUWdTM1FpTVBCMEpnSWt4UGFJV2hYSlBBek5XaUlxOFExRkxMNGtISGZTNks3VzFZY2hJcmZuX2xzUGtIeXh1am16NFNDaDRUZURqZEJpd3VqTlJJSlRXT2pfT280eHdoQ0s3azhBNkUyUHFtNDdNVnVqdzZoS2JtMVBhUmVtU05YbWxwemV4ZjV0c2NicUxpbDU2TUxldEdqdTYyQlB0OTZiQjVsRGpldGVRQVdqWUdIakVpMXhsWG1qMjdjazVocVd4T181S1pILTg2M0lIUDN4NEdFaDJwQU1TQlFEc3VzT2tlZmZBcGxsWUJWV0k5a0tLbkItZUx0ZjNyM244ZkJZbWRtQ2tQZzdNdGZ5bXZVM3NqcEI3RzFHM1VrM3BXRGFFNG9Kc25TVWlOTGYtSEw3MnhhR3pBdWh1UlhrUkhYR1RlanFMTzlTSUFwSXd2azhNME1vS3EtQmFjNXB1dXNpdnJtR2RDUFQxYWowZ0VuX2pMSWp1NWIwTmpJQkx4bUZsRkh1cnZfazMwTnNDVmZtNmItSFVhUExRYm9SZG9VTzk0Y1k1dGlva0lHUDNPdV9sYlhTbHQxN2R2LW1Bc2c5UC1fb2o3ZHJScDV3TVFCTUdCWm9STmFKNTZsOXl3NWJQeVZxYXhpQ1hESDBLcV9wcTRzM2JIRV9MZVdONkR6c1NSY04xa3l1OFpDX2pkOFFwODFHd2VTY2lVTkdEaEhQN1d6OHVvRTV3ZGtEb1VSMkx2NkV5TnJqZkF3?oc=5" target="_blank" rel="noopener">川普「300%關稅」大棒再揮！三星併購美散熱廠、SK海力士撤出紐約建廠，台灣半導體與散熱廠迎來哪些機會與警訊？｜股市話題｜豐雲學堂2026 年 12 月 - 永豐金證券</a></li><li><span class="muted">[12/09 17:54]</span> <a href="https://news.google.com/rss/articles/CBMie0FVX3lxTFA5TUpYZFV0NGdrV0dFMFN5M29ZT3UzZ2JBQ2s2alhtZjJQWnVNNUlRd2hab3ZGZk82ODZnRHhMbEliTXhtdl9PSGpzUEdHRVptc24xMWNBVU92Z0lqWXNMUGI2QTNkeV9UMnY2RFdXNkhnbl9PaHR0bTA4bw?oc=5" target="_blank" rel="noopener">川普見證台積電亞利桑那五期動土！張忠謀四年前預警成真：全球化已死，回不去了 - 財訊</a></li><li><span class="muted">[12/09 12:55]</span> <a href="https://news.google.com/rss/articles/CBMiekFVX3lxTE8yRUJNV3ZKM1BmTVZBcDJXdlE5V2JPQ1VONHJLVDZnaHBTMFBoejRqaUk1S2Y0VGFmaFduUFYzbHlKSTV3Y2FOTmxmdHdEU3YzMUNSbHNOSnFlX3hBalZkVHFJNXY1MjdGQ0lWem9fZExKblZia1VZblB3?oc=5" target="_blank" rel="noopener">川普300%關稅點名韓國 首爾定調：赴美投資由企業自行判斷 - BigGo 財經</a></li><li><span class="muted">[12/09 22:31]</span> <a href="https://news.google.com/rss/articles/CBMiV0FVX3lxTE5nM1ZKUEdETnhBUGVqdk1Ocy1TaHBWVlVaZ3Vnd0tqZVNJT1luOHBucm4yV1l5Rm9neEFDX1g5ZEQxOVhvMU90czV4eVZ5bGxhLUZNYjgyOA?oc=5" target="_blank" rel="noopener">美聯準會估升息1碼 川普不悅喊「０根本沒通膨」 - 東森新聞</a></li><li><span class="muted">[12/09 11:52]</span> <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE56bWU0ZmlUUk9jb2dwSWx6dkY4MGstTkRHMTE2WXJ2aHc0LXlTZ01NOF9nTkZHT3VRV18yUDNDdTBJaFdaTEN5R0ZUTF8yUjJhY2lONUViUXhHM0xZbHBr?oc=5" target="_blank" rel="noopener">川普幕僚致函聯準會理事要求降息罕見直接施壓央行| 國際 - 中央社 CNA</a></li></ul></div>
+      <details class="raw-toggle">
+        <summary>展開 Truth Social 原始貼文紀錄（近 10 則）</summary>
+        <ul class="news-ul">
+        <li>
+          <span class="muted">[12/09 21:47]</span>
+          It is my Great Honor to endorse America First Patriot, Gabe Firment, who is running to represent the wonderful people of Louisiana&#x27;s 5th Congressional District! A Highly Respected State Representative, Small Business Owner, and Civic Leader
+           <a href="https://www.trumpstruth.org/statuses/43917" target="_blank" rel="noopener">↗</a>
+        </li>
+        <li>
+          <span class="muted">[12/09 21:45]</span>
+          It is my Great Honor to endorse MAGA Warrior, Blake Miguez, who is running to represent the tremendous people of Louisiana&#x27;s 6th Congressional District! A Seventh Generation Louisianian, and very popular State Senator, Blake has dedicated h
+           <a href="https://www.trumpstruth.org/statuses/43916" target="_blank" rel="noopener">↗</a>
+        </li>
+        <li>
+          <span class="muted">[12/09 08:48]</span>
+          Steven Cheung, a man who has contributed so much Talent and Good to the Trump Administration, will be leaving Public Service at the end of the month in order to pursue what will be, without question, a very successful career in the Private 
+           <a href="https://www.trumpstruth.org/statuses/43915" target="_blank" rel="noopener">↗</a>
+        </li>
+        <li>
+          <span class="muted">[12/09 08:47]</span>
+          Matt Brasseaux, my White House Political Director, is one of the brightest political minds in the Country, and has done a tremendous job serving in my Administration. Matt was great for me in the 2024 Presidential Race when we won in record
+           <a href="https://www.trumpstruth.org/statuses/43914" target="_blank" rel="noopener">↗</a>
+        </li>
+        <li>
+          <span class="muted">[12/09 08:26]</span>
+          To Members of the Federal Reserve Board: These Numbers are not sustainable for the United States of America. We are the Country that grants and permits Success to all of those who pay a far lower Interest Rate than the U.S. It’s ridiculous,
+           <a href="https://www.trumpstruth.org/statuses/43913" target="_blank" rel="noopener">↗</a>
+        </li>
+        <li>
+          <span class="muted">[12/09 04:07]</span>
+          I am pleased to inform the loved ones of those killed by Nidal Hasan that, for numerous reasons, and at the request of many, I am hereby declaring his violent and vicious attack to be an Act of Terrorism, and that the number of people kille
+           <a href="https://www.trumpstruth.org/statuses/43912" target="_blank" rel="noopener">↗</a>
+        </li>
+        <li>
+          <span class="muted">[12/09 02:45]</span>
+          View image
+           <a href="https://www.trumpstruth.org/statuses/43910" target="_blank" rel="noopener">↗</a>
+        </li>
+        <li>
+          <span class="muted">[12/09 02:44]</span>
+          View image
+           <a href="https://www.trumpstruth.org/statuses/43911" target="_blank" rel="noopener">↗</a>
+        </li>
+        <li>
+          <span class="muted">[12/08 20:04]</span>
+          The Ballroom that is being built at the White House is a contribution to the United States of America, not to President Donald J. Trump! It will be permanently owned by our Country, not by me. The people that contributed to this incredible 
+           <a href="https://www.trumpstruth.org/statuses/43909" target="_blank" rel="noopener">↗</a>
+        </li>
+        <li>
+          <span class="muted">[12/08 20:04]</span>
+          Bombshell declassified memo puts Obama inside Crossfire Hurricane probe during 2016 election: https:// justthenews.com/accountability /political-ethics/newly-declassified-memo-suggests-obama-involved-russia-probe-during
+           <a href="https://www.trumpstruth.org/statuses/43907" target="_blank" rel="noopener">↗</a>
+        </li></ul>
+      </details>
+    </section>
+
+    <!-- 4. 台灣財經新聞 -->
+    <section id="tw-news">
+      <div class="sec-head">
+        <h2>📰 台灣財經晨報精選</h2>
+        <span class="sec-sub">彙整 Yahoo 股市、經濟日報、Google 財經焦點</span>
+      </div>
+      <div class="news-grid">
+            <article class="news-card">
+              <div class="post-meta">
+                <span class="pill badge-cat">大盤焦點</span>
+                <span class="muted">Yahoo 股市・國際</span>
+              </div>
+              <h4><a href="https://tw.news.yahoo.com/%E7%BE%8E%E8%82%A1%E9%96%8B%E7%9B%A4%E8%BC%9D%E9%81%94%E5%A4%A7%E6%BC%B22-81-%E8%B2%BB%E5%8D%8A%E6%BC%B2%E8%BF%912-%E5%B8%B6%E5%8B%95%E5%8F%B0%E6%8C%87%E6%9C%9F%E5%A4%9C%E7%9B%A4%E6%80%A5%E6%8B%89830%E9%BB%9E-145802189.html" target="_blank" rel="noopener">美股開盤輝達大漲、費半漲近 2%，帶動台指期夜盤急拉逾 800 點重返 39K ↗</a></h4>
+              <p>AI 與半導體買盤回流迅速扭轉台股前日失守 39,000 點的悲觀情緒，成為今日開盤最大多頭動能。</p>
+            </article>
+            <article class="news-card">
+              <div class="post-meta">
+                <span class="pill badge-cat">權值股動態</span>
+                <span class="muted">Yahoo 股市・台股</span>
+              </div>
+              <h4><a href="https://tw.news.yahoo.com/%E5%8F%B0%E7%A9%8D%E9%9B%BB-%E8%BF%85%E5%BE%97%E6%98%8E%E6%97%A5%E9%99%A4%E6%81%AF-%E5%A4%A7%E7%9B%A4%E6%8C%87%E6%95%B8%E9%A0%90%E8%A8%88%E8%92%B8%E7%99%BC%E7%B4%8455-62%E9%BB%9E-145054891.html" target="_blank" rel="noopener">台積電、迅得明日除息，大盤指數預計蒸發約 55.62 點 ↗</a></h4>
+              <p>台積電除息前夕夜盤期貨與 ADR 同步走強，開盤是否上演「秒填息」將主導大盤氣勢。</p>
+            </article>
+            <article class="news-card">
+              <div class="post-meta">
+                <span class="pill badge-cat">總經政策</span>
+                <span class="muted">Yahoo 股市・台股</span>
+              </div>
+              <h4><a href="https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E5%B0%87%E8%A6%81%E5%A4%A7%E8%AE%8A%E5%A4%A9-%E8%B6%85%E7%B4%9A%E6%98%9F%E6%9C%9F%E5%9B%9B-7%E5%A4%A7%E9%87%8D%E9%BB%9E-%E6%AC%A1%E7%9C%8B-%E5%87%8C%E6%99%A8%E8%81%AF%E6%BA%96%E6%9C%83%E6%89%93%E9%A0%AD%E9%99%A3-142321597.html" target="_blank" rel="noopener">「超級星期四」7 大重點一次看，凌晨聯準會決議打頭陣 ↗</a></h4>
+              <p>聯準會利率決議與會後聲明將定調年底資金走向，投資人需留意會後殖利率與美元反應。</p>
+            </article>
+            <article class="news-card">
+              <div class="post-meta">
+                <span class="pill badge-cat">半導體與AI</span>
+                <span class="muted">Yahoo 股市・台股</span>
+              </div>
+              <h4><a href="https://tw.news.yahoo.com/%E4%B8%8D%E8%AA%8D%E7%82%BA%E5%8F%B0%E7%A9%8D%E9%9B%BB%E6%98%AF%E7%9F%BD%E7%9B%BE-%E5%BC%B5%E5%BF%A0%E8%AC%80-%E5%8E%BB%E5%9C%8B%E5%A4%96%E8%A8%AD%E5%BB%A0%E6%98%AF%E5%9B%A0%E5%8F%B0%E7%81%A3%E7%BC%BA%E9%9B%BB-135832388.html" target="_blank" rel="noopener">張忠謀談海外設廠關鍵直指台灣缺電，強調不認為台積電是「矽盾」 ↗</a></h4>
+              <p>創辦人罕見點出電力供應對台灣先進製程擴產的結構性挑戰，重電與能源電力族群話題度再起。</p>
+            </article>
+            <article class="news-card">
+              <div class="post-meta">
+                <span class="pill badge-cat">權值股動態</span>
+                <span class="muted">Yahoo 股市・台股</span>
+              </div>
+              <h4><a href="https://tw.stock.yahoo.com/news/%E4%BD%8E%E8%BB%8C%E8%A1%9B%E6%98%9F%E6%BC%B2%E4%B8%8D%E5%8B%95-%E9%80%99%E6%AA%94-%E9%80%A34%E8%B7%8C24-5-%E6%8B%96%E5%85%86%E8%B5%AB-141000872.html" target="_blank" rel="noopener">低軌衛星與部分高價 IC 族群修正，聯發科前日回檔 4.5% ↗</a></h4>
+              <p>聯發科與低軌衛星概念股前日賣壓偏重，今日可觀察隨費半大漲是否止跌回穩。</p>
+            </article>
+            <article class="news-card">
+              <div class="post-meta">
+                <span class="pill badge-cat">金融併購</span>
+                <span class="muted">Yahoo 股市・台股</span>
+              </div>
+              <h4><a href="https://tw.news.yahoo.com/%E5%BD%B0%E9%8A%80-%E5%9C%8B%E7%A5%A8%E9%87%91%E5%B0%87%E7%B0%BDmou%E5%95%9F%E5%8B%95%E9%9B%99%E5%90%91%E6%9F%A5%E6%A0%B8-%E5%8A%9B%E6%8B%9A%E6%98%8E%E5%B9%B46%E6%9C%88%E8%82%A1%E6%9D%B1%E6%9C%83%E6%8B%8D%E6%9D%BF-133200501.html" target="_blank" rel="noopener">彰銀、國票金將簽 MOU 啟動雙向查核，力拚明年 6 月股東會拍板 ↗</a></h4>
+              <p>公股與民營金控整併邁入實質盡職調查階段，金融股題材持續發酵。</p>
+            </article></div>
+      <div class="sub-box">
+        <div class="chart-header" style="margin-bottom:8px;">
+          <h4 style="margin:0;">即時新聞清單（依來源篩選）</h4>
+          <div class="tabs" id="newsFilterTabs"><button class="tab-btn active" data-src="ALL">全部焦點</button><button class="tab-btn" data-src="Google 財經焦點">Google 財經焦點</button><button class="tab-btn" data-src="Yahoo 股市・台股">Yahoo 股市・台股</button><button class="tab-btn" data-src="Yahoo 股市・國際">Yahoo 股市・國際</button><button class="tab-btn" data-src="經濟日報・股市">經濟日報・股市</button></div>
+        </div>
+        <ul class="news-ul" id="rssNewsList">
+        <li data-src="Yahoo 股市・台股">
+          <span class="src-tag">Yahoo 股市・台股</span>
+          <a href="https://tw.stock.yahoo.com/news/5%E5%A4%A7%E4%BA%8B%E4%BB%B6%E5%B7%A6%E5%8F%B3%E7%BE%8E%E8%82%A1%E8%B5%B0%E5%90%91-%E8%A7%80%E6%9C%9B%E6%B0%A3%E6%B0%9B%E4%B8%8B%E4%B8%89%E5%A4%A7%E6%8C%87%E6%95%B8%E9%9C%87%E7%9B%AA-%E5%83%85%E8%B2%BB%E5%8D%8A%E6%BC%B2%E9%80%BE1-%E8%BC%9D%E9%81%94%E5%9B%9E%E5%BD%882-8-145200682.html" target="_blank" rel="noopener">5大事件左右美股走向！觀望氣氛下三大指數震盪「僅費半漲逾1%」 輝達回彈2.8%、台積電ADR漲近1%</a>
+          <span class="muted time-tag">12/09 22:52</span>
+        </li>
+        <li data-src="Yahoo 股市・台股">
+          <span class="src-tag">Yahoo 股市・台股</span>
+          <a href="https://tw.news.yahoo.com/%E5%8F%B0%E7%A9%8D%E9%9B%BB-%E8%BF%85%E5%BE%97%E6%98%8E%E6%97%A5%E9%99%A4%E6%81%AF-%E5%A4%A7%E7%9B%A4%E6%8C%87%E6%95%B8%E9%A0%90%E8%A8%88%E8%92%B8%E7%99%BC%E7%B4%8455-62%E9%BB%9E-145054891.html" target="_blank" rel="noopener">台積電、迅得明日除息 大盤指數預計蒸發約55.62點</a>
+          <span class="muted time-tag">12/09 22:50</span>
+        </li>
+        <li data-src="Yahoo 股市・台股">
+          <span class="src-tag">Yahoo 股市・台股</span>
+          <a href="https://tw.news.yahoo.com/%E5%BF%AB%E8%A8%8A-%E7%BE%8E%E8%82%A1%E9%96%8B%E7%9B%A4%E5%8F%B0%E7%A9%8D%E9%9B%BBadr%E6%BC%B21-02-%E5%8F%B0%E6%8C%87%E6%9C%9F%E5%A4%9C%E7%9B%A4-%E5%BA%A6%E7%8B%82%E9%A3%86828%E9%BB%9E-144700057.html" target="_blank" rel="noopener">快訊／美股開盤台積電ADR漲1.02%、台指期夜盤一度狂飆828點</a>
+          <span class="muted time-tag">12/09 22:47</span>
+        </li>
+        <li data-src="Yahoo 股市・台股">
+          <span class="src-tag">Yahoo 股市・台股</span>
+          <a href="https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E5%B0%87%E8%A6%81%E5%A4%A7%E8%AE%8A%E5%A4%A9-%E8%B6%85%E7%B4%9A%E6%98%9F%E6%9C%9F%E5%9B%9B-7%E5%A4%A7%E9%87%8D%E9%BB%9E-%E6%AC%A1%E7%9C%8B-%E5%87%8C%E6%99%A8%E8%81%AF%E6%BA%96%E6%9C%83%E6%89%93%E9%A0%AD%E9%99%A3-142321597.html" target="_blank" rel="noopener">台股將要大變天？「超級星期四」7大重點一次看 凌晨聯準會打頭陣</a>
+          <span class="muted time-tag">12/09 22:23</span>
+        </li>
+        <li data-src="Yahoo 股市・台股">
+          <span class="src-tag">Yahoo 股市・台股</span>
+          <a href="https://tw.news.yahoo.com/%E5%8D%A1%E4%BD%8D%E6%98%8E%E6%97%A5%E9%99%A4%E6%81%AF-%E6%9D%9C%E9%87%91%E9%BE%8D%E6%8C%81%E8%82%A1%E6%B0%B4%E4%BD%8D%E8%A1%9D98-%E5%8A%A0%E7%A2%BC%E5%8F%B0%E7%A9%8D%E9%9B%BB-%E4%BD%8E%E6%8E%A5%E5%8F%B0%E5%A1%91%E5%9B%9B%E5%AF%B6-%E9%80%99%E6%AA%94-142000717.html" target="_blank" rel="noopener">卡位明日除息！杜金龍持股水位衝98％加碼台積電 低接台塑四寶「這檔」</a>
+          <span class="muted time-tag">12/09 22:20</span>
+        </li>
+        <li data-src="Yahoo 股市・台股">
+          <span class="src-tag">Yahoo 股市・台股</span>
+          <a href="https://tw.stock.yahoo.com/news/%E4%BD%8E%E8%BB%8C%E8%A1%9B%E6%98%9F%E6%BC%B2%E4%B8%8D%E5%8B%95-%E9%80%99%E6%AA%94-%E9%80%A34%E8%B7%8C24-5-%E6%8B%96%E5%85%86%E8%B5%AB-141000872.html" target="_blank" rel="noopener">低軌衛星漲不動！「這檔」連4跌24.5%拖兆赫、金像電摔5% 昇達科、聯發科、華通跌4%</a>
+          <span class="muted time-tag">12/09 22:10</span>
+        </li>
+        <li data-src="Yahoo 股市・台股">
+          <span class="src-tag">Yahoo 股市・台股</span>
+          <a href="https://tw.news.yahoo.com/%E4%B8%8D%E8%AA%8D%E7%82%BA%E5%8F%B0%E7%A9%8D%E9%9B%BB%E6%98%AF%E7%9F%BD%E7%9B%BE-%E5%BC%B5%E5%BF%A0%E8%AC%80-%E5%8E%BB%E5%9C%8B%E5%A4%96%E8%A8%AD%E5%BB%A0%E6%98%AF%E5%9B%A0%E5%8F%B0%E7%81%A3%E7%BC%BA%E9%9B%BB-135832388.html" target="_blank" rel="noopener">不認為台積電是矽盾 張忠謀：去國外設廠是因台灣缺電</a>
+          <span class="muted time-tag">12/09 21:58</span>
+        </li>
+        <li data-src="Yahoo 股市・台股">
+          <span class="src-tag">Yahoo 股市・台股</span>
+          <a href="https://tw.news.yahoo.com/%E5%8F%B0%E7%A9%8D%E9%9B%BB%E9%9D%9E%E7%9F%BD%E7%9B%BE-%E5%BC%B5%E5%BF%A0%E8%AC%80%E8%AB%87%E6%B5%B7%E5%A4%96%E8%A8%AD%E5%BB%A0%E5%8E%9F%E5%9B%A0-%E7%BC%BA%E9%9B%BB-135511406.html" target="_blank" rel="noopener">台積電非矽盾！張忠謀談海外設廠原因：缺電</a>
+          <span class="muted time-tag">12/09 21:55</span>
+        </li>
+        <li data-src="Yahoo 股市・台股">
+          <span class="src-tag">Yahoo 股市・台股</span>
+          <a href="https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E5%A4%B1%E5%AE%8839000%E9%BB%9E-%E9%83%AD%E5%93%B2%E6%A6%AE%E7%9B%B4%E5%96%8A-%E5%A4%AA%E5%A7%94%E5%B1%88-%E9%BB%9E%E5%90%8D%E9%80%9911%E6%AA%94-135150594.html" target="_blank" rel="noopener">台股失守39000點！郭哲榮直喊「太委屈」點名這11檔</a>
+          <span class="muted time-tag">12/09 21:51</span>
+        </li>
+        <li data-src="Yahoo 股市・台股">
+          <span class="src-tag">Yahoo 股市・台股</span>
+          <a href="https://tw.news.yahoo.com/%E5%BD%B0%E9%8A%80-%E5%9C%8B%E7%A5%A8%E9%87%91%E5%B0%87%E7%B0%BDmou%E5%95%9F%E5%8B%95%E9%9B%99%E5%90%91%E6%9F%A5%E6%A0%B8-%E5%8A%9B%E6%8B%9A%E6%98%8E%E5%B9%B46%E6%9C%88%E8%82%A1%E6%9D%B1%E6%9C%83%E6%8B%8D%E6%9D%BF-133200501.html" target="_blank" rel="noopener">彰銀、國票金將簽MOU啟動雙向查核 力拚明年6月股東會拍板</a>
+          <span class="muted time-tag">12/09 21:32</span>
+        </li>
+        <li data-src="Yahoo 股市・台股">
+          <span class="src-tag">Yahoo 股市・台股</span>
+          <a href="https://tw.news.yahoo.com/%E5%BC%B5%E5%BF%A0%E8%AC%80%E7%BD%95%E8%A6%8B%E5%90%90%E7%9C%9F%E8%A8%80-%E4%B8%8D%E8%AA%8D%E5%90%8C-%E5%8F%B0%E7%A9%8D%E9%9B%BB%E6%98%AF%E7%9F%BD%E7%9B%BE-%E6%8F%AD%E6%B5%B7%E5%A4%96%E5%BB%BA%E5%BB%A0%E9%97%9C%E9%8D%B5-%E5%8F%B0%E7%81%A3%E7%BC%BA%E9%9B%BB-131800428.html" target="_blank" rel="noopener">張忠謀罕見吐真言！不認同「台積電是矽盾」 揭海外建廠關鍵：台灣缺電</a>
+          <span class="muted time-tag">12/09 21:18</span>
+        </li>
+        <li data-src="Yahoo 股市・台股">
+          <span class="src-tag">Yahoo 股市・台股</span>
+          <a href="https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E6%85%98%E8%B7%8C-%E9%83%AD%E5%93%B2%E6%A6%AE%E9%80%86%E9%A2%A8%E5%96%8A-%E6%98%8E%E6%9C%89%E6%9C%9B%E5%A4%A7%E6%BC%B2%E5%8D%83%E9%BB%9E-%E6%9B%9D%E5%85%A9%E5%A4%A7%E5%88%A9%E5%A4%9A-122420097.html" target="_blank" rel="noopener">台股慘跌！郭哲榮逆風喊「明有望大漲千點」曝兩大利多</a>
+          <span class="muted time-tag">12/09 20:24</span>
+        </li>
+        <li data-src="Yahoo 股市・台股">
+          <span class="src-tag">Yahoo 股市・台股</span>
+          <a href="https://tw.news.yahoo.com/%E5%8F%B0%E7%A9%8D%E9%9B%BB%E6%8E%A8%E5%8B%95%E7%B6%A0%E8%89%B2%E8%A3%BD%E9%80%A0%E8%88%87%E7%94%9F%E6%85%8B%E5%85%B1%E8%9E%8D-%E8%A1%8D%E7%94%9F%E5%87%BA%E9%A4%8A%E8%9C%82%E5%89%AF%E6%A5%AD%E7%94%9F%E7%94%A2-%E6%A9%9F%E8%9C%9C-121729884.html" target="_blank" rel="noopener">台積電推動綠色製造與生態共融 衍生出養蜂副業生產「機蜜」</a>
+          <span class="muted time-tag">12/09 20:17</span>
+        </li>
+        <li data-src="Yahoo 股市・台股">
+          <span class="src-tag">Yahoo 股市・台股</span>
+          <a href="https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E5%B9%B4%E6%9C%AB%E9%BB%91%E6%9A%97%E6%9C%9F-%E7%B6%B2%E5%96%8A%E5%B0%8D%E5%93%B2%E5%93%B2-%E6%BC%B2%E5%B0%B1%E7%8B%82%E6%84%9B-%E8%B7%8C%E5%B0%B1%E6%83%B3%E5%96%8A%E8%B2%A1%E5%AF%8C%E5%B0%8D%E6%8A%98-%E6%9C%AC%E4%BA%BA%E8%A6%AA%E5%9B%9E-121000012.html" target="_blank" rel="noopener">台股年末黑暗期？網喊對哲哲「漲就狂愛、跌就想喊財富對折」 本人親回：願意被你又愛又恨</a>
+          <span class="muted time-tag">12/09 20:10</span>
+        </li>
+        <li data-src="Yahoo 股市・台股">
+          <span class="src-tag">Yahoo 股市・台股</span>
+          <a href="https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1etf%E4%BA%BA%E6%B0%A3%E6%97%BA-%E5%8F%B0%E6%96%B000962%E5%8F%97%E7%9B%8A%E4%BA%BA%E5%A4%A7%E5%A2%9E1-8%E5%80%8D%E7%A8%B1%E9%9C%B8-114500714.html" target="_blank" rel="noopener">台股ETF人氣旺 台新00962受益人大增1.8倍稱霸</a>
+          <span class="muted time-tag">12/09 19:45</span>
+        </li>
+        <li data-src="Yahoo 股市・國際">
+          <span class="src-tag">Yahoo 股市・國際</span>
+          <a href="https://tw.news.yahoo.com/%E7%BE%8E%E8%82%A1%E9%96%8B%E7%9B%A4%E8%BC%9D%E9%81%94%E5%A4%A7%E6%BC%B22-81-%E8%B2%BB%E5%8D%8A%E6%BC%B2%E8%BF%912-%E5%B8%B6%E5%8B%95%E5%8F%B0%E6%8C%87%E6%9C%9F%E5%A4%9C%E7%9B%A4%E6%80%A5%E6%8B%89830%E9%BB%9E-145802189.html" target="_blank" rel="noopener">美股開盤輝達大漲2.81%！費半漲近2% 帶動台指期夜盤急拉830點</a>
+          <span class="muted time-tag">12/09 22:58</span>
+        </li>
+        <li data-src="Yahoo 股市・國際">
+          <span class="src-tag">Yahoo 股市・國際</span>
+          <a href="https://tw.news.yahoo.com/%E7%BE%8E%E8%82%A1%E9%96%8B%E4%BD%8E-%E5%B8%82%E5%A0%B4%E9%9D%9C%E5%BE%85%E8%81%AF%E6%BA%96%E6%9C%83%E6%B1%BA%E7%AD%96-144512901.html" target="_blank" rel="noopener">美股開低 市場靜待聯準會決策</a>
+          <span class="muted time-tag">12/09 22:45</span>
+        </li>
+        <li data-src="Yahoo 股市・國際">
+          <span class="src-tag">Yahoo 股市・國際</span>
+          <a href="https://tw.stock.yahoo.com/news/%E5%8F%B0%E6%8C%87%E6%9C%9F%E5%A4%9C%E7%9B%A4%E6%80%A5%E6%8B%89%E9%80%BE800%E9%BB%9E-%E9%87%8D%E8%BF%9439k-%E7%BE%8E%E8%82%A1%E8%A7%80%E6%9C%9B%E9%96%8B%E7%9B%A4%E5%B0%8F%E8%B7%8C-144454884.html" target="_blank" rel="noopener">台指期夜盤急拉逾800點 重返39K 美股觀望開盤小跌</a>
+          <span class="muted time-tag">12/09 22:44</span>
+        </li>
+        <li data-src="Yahoo 股市・國際">
+          <span class="src-tag">Yahoo 股市・國際</span>
+          <a href="https://tw.news.yahoo.com/%E6%8A%95%E8%B3%87%E4%BA%BA%E7%AD%89%E5%BE%85%E8%81%AF%E6%BA%96%E6%9C%83%E5%8D%87%E6%81%AF%E8%88%87%E8%BC%9D%E9%81%94%E7%94%B3%E5%A0%B1%E5%AD%A3%E8%B2%A1%E5%A0%B1-%E7%BE%8E%E8%82%A1%E9%80%B1%E4%B8%89%E9%96%8B%E7%9B%A4%E8%B5%B0%E4%BD%8E-%E4%BD%86%E7%A7%91%E6%8A%80%E8%82%A1%E8%B5%B0%E6%8F%9A-143542182.html" target="_blank" rel="noopener">投資人等待聯準會升息與輝達申報季財報 美股週三開盤走低、但科技股走揚</a>
+          <span class="muted time-tag">12/09 22:35</span>
+        </li>
+        <li data-src="Yahoo 股市・國際">
+          <span class="src-tag">Yahoo 股市・國際</span>
+          <a href="https://tw.news.yahoo.com/%E7%BE%8E%E8%82%A1%E7%9B%A4%E5%89%8D-%E6%99%B6%E7%89%87%E8%82%A1%E4%B8%8A%E6%9C%88%E5%B4%A9%E8%B7%8C-%E7%8F%BE%E5%9C%A8%E6%98%AF%E6%92%BF%E4%BE%BF%E5%AE%9C%E5%A5%BD%E6%99%82%E6%A9%9F-141500999.html" target="_blank" rel="noopener">【美股盤前】晶片股上月崩跌！現在是撿便宜好時機？</a>
+          <span class="muted time-tag">12/09 22:15</span>
+        </li>
+        <li data-src="Yahoo 股市・國際">
+          <span class="src-tag">Yahoo 股市・國際</span>
+          <a href="https://tw.stock.yahoo.com/news/%E5%BF%AB%E8%A8%8A-%E8%BC%9D%E9%81%94%E8%B2%A1%E5%A0%B1%E9%81%8E%E9%97%9C%E4%BA%86-%E5%8F%B0%E6%8C%87%E6%9C%9F%E5%A4%9C%E7%9B%A4%E7%8B%82%E9%A3%86800%E9%BB%9E-n%E5%AD%97%E5%9E%8B%E4%B8%8A%E6%94%BB-%E6%98%8E%E8%B6%85%E7%B4%9A%E4%BA%8B%E4%BB%B6%E6%97%A5%E9%87%8D%E9%BB%9E-135500178.html" target="_blank" rel="noopener">快訊／輝達財報過關了？台指期夜盤狂飆800點「N字型上攻」 明超級事件日重點一次看</a>
+          <span class="muted time-tag">12/09 21:55</span>
+        </li>
+        <li data-src="Yahoo 股市・國際">
+          <span class="src-tag">Yahoo 股市・國際</span>
+          <a href="https://tw.news.yahoo.com/%E5%8C%97%E5%8C%97%E5%9F%BA%E8%A8%88%E7%A8%8B%E8%BB%8A%E6%96%B0%E9%81%8B%E5%83%B9%E6%98%8E%E5%B9%B44-1%E8%B5%B7%E5%AF%A6%E6%96%BD-134107349.html" target="_blank" rel="noopener">北北基計程車新運價明年4/1起實施</a>
+          <span class="muted time-tag">12/09 21:41</span>
+        </li>
+        <li data-src="Yahoo 股市・國際">
+          <span class="src-tag">Yahoo 股市・國際</span>
+          <a href="https://tw.stock.yahoo.com/news/%E9%BB%83%E4%BB%81%E5%8B%B3%E5%9B%9E%E6%AD%B8%E8%BC%9D%E9%81%94%E5%89%8D-%E5%B7%9D%E6%99%AE%E7%9B%B8%E9%97%9C%E6%8C%81%E8%82%A1%E5%B8%B3%E9%9D%A2%E6%81%90%E8%99%A7%E9%80%BE1%E5%84%84%E7%BE%8E%E5%85%83-131922082.html" target="_blank" rel="noopener">黃仁勳回歸輝達前 川普相關持股帳面恐虧逾1億美元</a>
+          <span class="muted time-tag">12/09 21:19</span>
+        </li>
+        <li data-src="經濟日報・股市">
+          <span class="src-tag">經濟日報・股市</span>
+          <a href="https://money.udn.com/money/story/5607/9930533" target="_blank" rel="noopener">今日最夯股／世紀鋼盤中一度漲停 有何題材？</a>
+          <span class="muted time-tag">12/09 21:15</span>
+        </li>
+        <li data-src="經濟日報・股市">
+          <span class="src-tag">經濟日報・股市</span>
+          <a href="https://money.udn.com/money/story/5607/9930423" target="_blank" rel="noopener">今日最夯股／漢翔開低走高收紅 有何題材？</a>
+          <span class="muted time-tag">12/09 21:01</span>
+        </li>
+        <li data-src="經濟日報・股市">
+          <span class="src-tag">經濟日報・股市</span>
+          <a href="https://money.udn.com/money/story/5607/9930442" target="_blank" rel="noopener">今日最夯股／佳能跳空爆量衝漲停 自營商獨買看見了什麼？</a>
+          <span class="muted time-tag">12/09 20:59</span>
+        </li>
+        <li data-src="經濟日報・股市">
+          <span class="src-tag">經濟日報・股市</span>
+          <a href="https://money.udn.com/money/story/5607/9930461" target="_blank" rel="noopener">今日最夯股／健鼎開盤即漲停 土洋對作是為什麼？</a>
+          <span class="muted time-tag">12/09 20:57</span>
+        </li>
+        <li data-src="經濟日報・股市">
+          <span class="src-tag">經濟日報・股市</span>
+          <a href="https://money.udn.com/money/story/5607/9930507" target="_blank" rel="noopener">溢泰11月營收增逾2成 萬年清年減21%</a>
+          <span class="muted time-tag">12/09 20:31</span>
+        </li>
+        <li data-src="經濟日報・股市">
+          <span class="src-tag">經濟日報・股市</span>
+          <a href="https://money.udn.com/money/story/5607/9930472" target="_blank" rel="noopener">高盛：維持對世芯的5,774元目標價 2027年 EPS 上看205.63元</a>
+          <span class="muted time-tag">12/09 20:10</span>
+        </li>
+        <li data-src="經濟日報・股市">
+          <span class="src-tag">經濟日報・股市</span>
+          <a href="https://money.udn.com/money/story/5607/9930435" target="_blank" rel="noopener">全球股市動盪 這類股竟逆勢走強</a>
+          <span class="muted time-tag">12/09 19:50</span>
+        </li>
+        <li data-src="經濟日報・股市">
+          <span class="src-tag">經濟日報・股市</span>
+          <a href="https://money.udn.com/money/story/5607/9930393" target="_blank" rel="noopener">掌握台股投資新契機 統一投信12月全台六場免費理財講座報名中</a>
+          <span class="muted time-tag">12/09 19:30</span>
+        </li>
+        <li data-src="經濟日報・股市">
+          <span class="src-tag">經濟日報・股市</span>
+          <a href="https://money.udn.com/money/story/5607/9930386" target="_blank" rel="noopener">臺灣證券交易所榮獲2026年國家永續發展獎</a>
+          <span class="muted time-tag">12/09 19:24</span>
+        </li>
+        <li data-src="經濟日報・股市">
+          <span class="src-tag">經濟日報・股市</span>
+          <a href="https://money.udn.com/money/story/5607/9930345" target="_blank" rel="noopener">康和證券雙獲幸福企業金獎、運動企業認證肯定</a>
+          <span class="muted time-tag">12/09 19:03</span>
+        </li>
+        <li data-src="經濟日報・股市">
+          <span class="src-tag">經濟日報・股市</span>
+          <a href="https://money.udn.com/money/story/5607/9930284" target="_blank" rel="noopener">台積電10日除息每股配7元 影響台股指數55.53點</a>
+          <span class="muted time-tag">12/09 18:30</span>
+        </li>
+        <li data-src="Google 財經焦點">
+          <span class="src-tag">Google 財經焦點</span>
+          <a href="https://news.google.com/rss/articles/CBMiogRBVV95cUxQSlRmMVR1ZkZFcTIwbnhqWGlMMEhsZ25OaGJNRzhQdFJ3djJJT29CYzFWaTdaVTJJSXFqNmQzd1lTZm9LamZscDhvdkk4Q1NGMUluWnBhYnBxeEVLV2NHWnBzbi16NUN3NnlrSmNTNnB6UXVBTDlqNWhCS1MxbzRZUjhqd294b21fcjNpdjhkSnZqaXVIc2VETGhQYVdSc0lqTHhKSXVTdG9KR0pQb1FiUHJVRE9zaGtfOWhla1dtM3doZDZFa3AwLWpzbFJad3IxNmFSNGxXaXhyWENFV3FlM0R6SER5ZEkxbEl4amVqTnctS2g2dUt1S3JsYTY0cWlsaGRxanVEa2FSRVRQa2tWLW9jZHFYcjk2SXRPNzhOcTZ1YlZBUmlHbXJuWUxhVV9BUjB1SlNVVmpqQnY1cGhvVk5MLXJYLTRxM0RXaXFiOUlua1p1OFdBbjQ0bWFvYVY3Vm1QSUNTSGlvWEFQaGRxU01FMU5wUzU4NUpIY196ZEVwbHJJcW5hN2hwemhBUVZfNGJLSF9rMnVHZVdLd1c1aUh3d2J2c2c5RWVLRFVhdFFtSVJISXRGMEtFdWxQa09qYjhOWlZ6T3F4cENJRW90WlRaUk5tLW9iVXJtZUY4OGU5QUVxNGJJQzRLSEJYUC02bUNiR0FmMjk5UDVVM1hGekp4NDE3OUxDME51Y3E0bW1LU2w3LV9YUHdZTzFtUVNneUE?oc=5" target="_blank" rel="noopener">台股量縮下跌343點誰還在發光？智邦黑翻紅衝漲停、聯亞及華星光雙雙亮燈｜Yahoo財經掃描 - Yahoo股市</a>
+          <span class="muted time-tag">12/09 17:05</span>
+        </li>
+        <li data-src="Google 財經焦點">
+          <span class="src-tag">Google 財經焦點</span>
+          <a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTE40WWc4a1dkbE5FTnM4c1NjRFRkOTJ6Q3A4bVVLaVA4VlFZZWhfdl9WX3JjTi1wRVBFRnZqOWJhUGFWdUJycmRqRHAwMUUtelNx?oc=5" target="_blank" rel="noopener">台積電是台灣矽盾？張忠謀：我不這麼認為| 全球財經| 全球 - UDN</a>
+          <span class="muted time-tag">12/09 20:53</span>
+        </li>
+        <li data-src="Google 財經焦點">
+          <span class="src-tag">Google 財經焦點</span>
+          <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTFBCRS1XdkdUX1ViTC0xQlZZbVNUc0RSX0R4MEVMc0JiNWZyVDZ3M09fb0lCWDhWcGJBQlU1MVFoOTRUNksySUFPZnY5Q2p5V2lsMktHMVVzc0FCRVBsdkY4?oc=5" target="_blank" rel="noopener">黃仁勳風暴延燒下一個換「他」？專家稱深層政府介入示警科技巨頭自主權受考驗- 國際 - 工商時報</a>
+          <span class="muted time-tag">12/09 15:18</span>
+        </li>
+        <li data-src="Google 財經焦點">
+          <span class="src-tag">Google 財經焦點</span>
+          <a href="https://news.google.com/rss/articles/CBMijgJBVV95cUxPeDg1ZHFOT3pRRks5d1VDLU9hSEs1R0o5NjBHbm5zcHBIZDlObXdvbGNiOTM2ZnVpU3ZTOU9nVnczc1RrYld4emRSVWlmdmZJcTkxdmc4VzRNVm1MbGRMS0ptZ2RRbHN4d2M4YUM2OGM0WWQzaWVob01QWVlaQmFjRmxTbm1ISVh3Nk5rVzZZOHJIVEltcHZ2NnNCUkNxdm1pNjNmLXFidV9UQ3BDM19yQm01c2NWYU94YUtWRUF1Z2lWX0N3TkdIU2s3VVN0YmR3dUp2dTV4ak5vLW5XanFCcWRiVDdmRVFyX3g0MDNlSkw5aEpYdTdJNG5fSzh1TmE1bkFFUk9IVjVZWkYxNWc?oc=5" target="_blank" rel="noopener">記憶體大廠一業務毛利率達100% 目標價曝 - Yahoo新聞</a>
+          <span class="muted time-tag">12/09 22:05</span>
+        </li>
+        <li data-src="Google 財經焦點">
+          <span class="src-tag">Google 財經焦點</span>
+          <a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTFA2dy1qc25VQkNIY1pTQkM0U3UzZ1VqSUNXR1Qwd2FlMVNRTU1ubzR1UG5fRmhMYVdEV1I4VGgxZmpBRVdpSE5TcWtrUU1oMlpZcUJzZ0swbzRBU3EzZl9RcVZzMHJkdTDSAWxBVV95cUxOZFR4ckQxVXdubUh2dGNFb0xoQ2Vpd3h0eGYxbTFsenpOdjcwS2h1MlBoakl0ZzRDNG9FMDRnbzR6UlQ5WlJZSml4VUdZdUNySHVXLUU2WHMzWVNxb2xuOVozN25CWnpVQ0hucUk?oc=5" target="_blank" rel="noopener">涉偷運 Nvidia 芯片到中國 美國起訴 Megaspeed 關聯人士 - BBC</a>
+          <span class="muted time-tag">12/09 11:52</span>
+        </li>
+        <li data-src="Google 財經焦點">
+          <span class="src-tag">Google 財經焦點</span>
+          <a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE9PQ050cG1MODBReTdKT2ZGejJwVmoyeV9ud09VeXRGci1QNThkNURkVmhGRmNuTWJIU1RqLUFlb3ZTeTJxeGNFai1RZVdfVXRJS0hz0gFYQVVfeXFMUHJxNExOSkxqRTh1NkRMb3RQOWFhQ3BMUUhpUy13aUZ5TDN0dDBBN1JDT2RlY1laRlVxVHpTQTJTc3dNalhXZjUtTTdNUDgwRDlBaUstc1RQSA?oc=5" target="_blank" rel="noopener">與財報延遲有關？紐時曝光黃仁勳避稅新招 輝達股價大跌仍省50億遺產稅 - UDN</a>
+          <span class="muted time-tag">12/09 16:11</span>
+        </li></ul>
+      </div>
+    </section>
+
+    <footer>
+      本頁面由本機 Antigravity 自動化排程收集公開市場資訊整理而成，僅供個人資訊速讀參考，不構成任何投資建議。<br/>
+      資料來源：Yahoo Finance、臺灣期貨交易所 MIS、Yahoo 奇摩股市、經濟日報、Google News、Truth Social 公開存檔。
+    </footer>
+  </div>
+
+  <script>
+    const DATA = {"us_indices": [{"symbol": "^DJI", "name": "道瓊工業", "intraday": [{"t": "12/08 03:45", "c": 50337.14}, {"t": "12/08 04:00", "c": 50382.36}, {"t": "12/08 04:15", "c": 50380.85}, {"t": "12/08 04:30", "c": 50404.89}, {"t": "12/08 04:45", "c": 50424.23}, {"t": "12/08 22:30", "c": 50538.82}, {"t": "12/08 22:45", "c": 50527.44}, {"t": "12/08 23:00", "c": 50449.03}, {"t": "12/08 23:15", "c": 50463.56}, {"t": "12/08 23:30", "c": 50277.28}, {"t": "12/08 23:45", "c": 50323.88}, {"t": "12/09 00:00", "c": 50404.25}, {"t": "12/09 00:15", "c": 50370.95}, {"t": "12/09 00:30", "c": 50422.14}, {"t": "12/09 00:45", "c": 50485.5}, {"t": "12/09 01:00", "c": 50538.81}, {"t": "12/09 01:15", "c": 50461.62}, {"t": "12/09 01:30", "c": 50524.5}, {"t": "12/09 01:45", "c": 50570.65}, {"t": "12/09 02:00", "c": 50574.83}, {"t": "12/09 02:15", "c": 50601.9}, {"t": "12/09 02:30", "c": 50595.71}, {"t": "12/09 02:45", "c": 50591.37}, {"t": "12/09 03:00", "c": 50641.69}, {"t": "12/09 03:15", "c": 50643.11}, {"t": "12/09 03:30", "c": 50667.95}, {"t": "12/09 03:45", "c": 50737.55}, {"t": "12/09 04:00", "c": 50733.12}, {"t": "12/09 04:15", "c": 50745.87}, {"t": "12/09 04:30", "c": 50756.51}, {"t": "12/09 04:45", "c": 50736.21}, {"t": "12/09 22:30", "c": 50866.92}, {"t": "12/09 22:45", "c": 50925.4}, {"t": "12/09 23:00", "c": 50887.02}, {"t": "12/09 23:15", "c": 50867.23}], "daily": [{"t": "11/09", "c": 52389.75}, {"t": "11/10", "c": 52231.89}, {"t": "11/11", "c": 52486.49}, {"t": "11/12", "c": 52297.09}, {"t": "11/13", "c": 52347.55}, {"t": "11/16", "c": 51608.17}, {"t": "11/17", "c": 50759.42}, {"t": "11/18", "c": 50198.17}, {"t": "11/19", "c": 49097.06}, {"t": "11/20", "c": 48147.33}, {"t": "11/23", "c": 49595.31}, {"t": "11/24", "c": 50018.7}, {"t": "11/25", "c": 50182.95}, {"t": "11/27", "c": 50774.94}, {"t": "11/30", "c": 50823.73}, {"t": "12/01", "c": 50935.33}, {"t": "12/02", "c": 51257.32}, {"t": "12/03", "c": 51156.87}, {"t": "12/04", "c": 50760.79}, {"t": "12/07", "c": 50420.61}, {"t": "12/08", "c": 50738.8}, {"t": "12/09", "c": 50867.23}]}, {"symbol": "^GSPC", "name": "標普 500", "intraday": [{"t": "12/08 03:45", "c": 7201.36}, {"t": "12/08 04:00", "c": 7213.47}, {"t": "12/08 04:15", "c": 7209.64}, {"t": "12/08 04:30", "c": 7214.75}, {"t": "12/08 04:45", "c": 7222.57}, {"t": "12/08 22:30", "c": 7256.39}, {"t": "12/08 22:45", "c": 7240.83}, {"t": "12/08 23:00", "c": 7232.02}, {"t": "12/08 23:15", "c": 7235.63}, {"t": "12/08 23:30", "c": 7212.95}, {"t": "12/08 23:45", "c": 7212.13}, {"t": "12/09 00:00", "c": 7218.52}, {"t": "12/09 00:15", "c": 7214.31}, {"t": "12/09 00:30", "c": 7219.98}, {"t": "12/09 00:45", "c": 7229.63}, {"t": "12/09 01:00", "c": 7235.23}, {"t": "12/09 01:15", "c": 7230.89}, {"t": "12/09 01:30", "c": 7237.74}, {"t": "12/09 01:45", "c": 7247.6}, {"t": "12/09 02:00", "c": 7248.34}, {"t": "12/09 02:15", "c": 7245.01}, {"t": "12/09 02:30", "c": 7248.1}, {"t": "12/09 02:45", "c": 7247.68}, {"t": "12/09 03:00", "c": 7255.43}, {"t": "12/09 03:15", "c": 7254.39}, {"t": "12/09 03:30", "c": 7251.95}, {"t": "12/09 03:45", "c": 7257.15}, {"t": "12/09 04:00", "c": 7261.17}, {"t": "12/09 04:15", "c": 7259.85}, {"t": "12/09 04:30", "c": 7261.4}, {"t": "12/09 04:45", "c": 7256.78}, {"t": "12/09 22:30", "c": 7271.74}, {"t": "12/09 22:45", "c": 7282.09}, {"t": "12/09 23:00", "c": 7281.91}, {"t": "12/09 23:15", "c": 7276.77}], "daily": [{"t": "11/09", "c": 7549.94}, {"t": "11/10", "c": 7520.93}, {"t": "11/11", "c": 7619.38}, {"t": "11/12", "c": 7592.4}, {"t": "11/13", "c": 7561.67}, {"t": "11/16", "c": 7416.59}, {"t": "11/17", "c": 7340.53}, {"t": "11/18", "c": 7323.63}, {"t": "11/19", "c": 7175.83}, {"t": "11/20", "c": 6910.39}, {"t": "11/23", "c": 7237.17}, {"t": "11/24", "c": 7201.09}, {"t": "11/25", "c": 7182.78}, {"t": "11/27", "c": 7297.49}, {"t": "11/30", "c": 7344.73}, {"t": "12/01", "c": 7404.2}, {"t": "12/02", "c": 7401.26}, {"t": "12/03", "c": 7405.98}, {"t": "12/04", "c": 7297.07}, {"t": "12/07", "c": 7222.54}, {"t": "12/08", "c": 7257.08}, {"t": "12/09", "c": 7276.77}]}, {"symbol": "^IXIC", "name": "那斯達克", "intraday": [{"t": "12/08 03:45", "c": 23734.28}, {"t": "12/08 04:00", "c": 23799.6}, {"t": "12/08 04:15", "c": 23782.09}, {"t": "12/08 04:30", "c": 23796.7}, {"t": "12/08 04:45", "c": 23826.73}, {"t": "12/08 22:30", "c": 24014.5}, {"t": "12/08 22:45", "c": 23934.65}, {"t": "12/08 23:00", "c": 23899.29}, {"t": "12/08 23:15", "c": 23917.04}, {"t": "12/08 23:30", "c": 23846.91}, {"t": "12/08 23:45", "c": 23835.92}, {"t": "12/09 00:00", "c": 23837.84}, {"t": "12/09 00:15", "c": 23834.42}, {"t": "12/09 00:30", "c": 23862.47}, {"t": "12/09 00:45", "c": 23897.79}, {"t": "12/09 01:00", "c": 23922.38}, {"t": "12/09 01:15", "c": 23927.57}, {"t": "12/09 01:30", "c": 23986.44}, {"t": "12/09 01:45", "c": 24013.47}, {"t": "12/09 02:00", "c": 24007.11}, {"t": "12/09 02:15", "c": 23975.29}, {"t": "12/09 02:30", "c": 23991.91}, {"t": "12/09 02:45", "c": 23978.91}, {"t": "12/09 03:00", "c": 24015.86}, {"t": "12/09 03:15", "c": 24004.59}, {"t": "12/09 03:30", "c": 24002.68}, {"t": "12/09 03:45", "c": 24010.43}, {"t": "12/09 04:00", "c": 24040.15}, {"t": "12/09 04:15", "c": 24028.89}, {"t": "12/09 04:30", "c": 24031.54}, {"t": "12/09 04:45", "c": 24019.49}, {"t": "12/09 22:30", "c": 24050.1}, {"t": "12/09 22:45", "c": 24108.83}, {"t": "12/09 23:00", "c": 24136.9}, {"t": "12/09 23:15", "c": 24117.01}], "daily": [{"t": "11/09", "c": 25253.14}, {"t": "11/10", "c": 25065.87}, {"t": "11/11", "c": 25466.19}, {"t": "11/12", "c": 25366.09}, {"t": "11/13", "c": 25136.27}, {"t": "11/16", "c": 24509.76}, {"t": "11/17", "c": 24328.38}, {"t": "11/18", "c": 24429.88}, {"t": "11/19", "c": 23879.2}, {"t": "11/20", "c": 22617.73}, {"t": "11/23", "c": 24089.56}, {"t": "11/24", "c": 23733.54}, {"t": "11/25", "c": 23585.8}, {"t": "11/27", "c": 24129.5}, {"t": "11/30", "c": 24479.21}, {"t": "12/01", "c": 24800.05}, {"t": "12/02", "c": 24689.01}, {"t": "12/03", "c": 24773.02}, {"t": "12/04", "c": 24186.78}, {"t": "12/07", "c": 23826.04}, {"t": "12/08", "c": 24026.11}, {"t": "12/09", "c": 24118.04}]}, {"symbol": "^SOX", "name": "費城半導體", "intraday": [{"t": "12/08 03:45", "c": 8937.14}, {"t": "12/08 04:00", "c": 8988.3}, {"t": "12/08 04:15", "c": 8981.6}, {"t": "12/08 04:30", "c": 8970.6}, {"t": "12/08 04:45", "c": 8987.99}, {"t": "12/08 22:30", "c": 9042.26}, {"t": "12/08 22:45", "c": 8957.37}, {"t": "12/08 23:00", "c": 8962.52}, {"t": "12/08 23:15", "c": 8942.23}, {"t": "12/08 23:30", "c": 8919.08}, {"t": "12/08 23:45", "c": 8892.36}, {"t": "12/09 00:00", "c": 8874.03}, {"t": "12/09 00:15", "c": 8885.52}, {"t": "12/09 00:30", "c": 8914.73}, {"t": "12/09 00:45", "c": 8914.13}, {"t": "12/09 01:00", "c": 8905.42}, {"t": "12/09 01:15", "c": 8920.8}, {"t": "12/09 01:30", "c": 8927.79}, {"t": "12/09 01:45", "c": 8961.36}, {"t": "12/09 02:00", "c": 8959.37}, {"t": "12/09 02:15", "c": 8917.59}, {"t": "12/09 02:30", "c": 8948.9}, {"t": "12/09 02:45", "c": 8942.63}, {"t": "12/09 03:00", "c": 8964.55}, {"t": "12/09 03:15", "c": 8951.35}, {"t": "12/09 03:30", "c": 8937.65}, {"t": "12/09 03:45", "c": 8918.03}, {"t": "12/09 04:00", "c": 8961.88}, {"t": "12/09 04:15", "c": 8944.51}, {"t": "12/09 04:30", "c": 8948.9}, {"t": "12/09 04:45", "c": 8929.5}, {"t": "12/09 22:30", "c": 9100.11}, {"t": "12/09 22:45", "c": 9092.96}, {"t": "12/09 23:00", "c": 9151.45}, {"t": "12/09 23:15", "c": 9128.42}], "daily": [{"t": "11/09", "c": 10033.93}, {"t": "11/10", "c": 9998.33}, {"t": "11/11", "c": 10564.11}, {"t": "11/12", "c": 10506.67}, {"t": "11/13", "c": 10146.32}, {"t": "11/16", "c": 9610.65}, {"t": "11/17", "c": 9642.88}, {"t": "11/18", "c": 9652.8}, {"t": "11/19", "c": 9419.72}, {"t": "11/20", "c": 8408.59}, {"t": "11/23", "c": 9588.05}, {"t": "11/24", "c": 8832.5}, {"t": "11/25", "c": 8774.86}, {"t": "11/27", "c": 9186.71}, {"t": "11/30", "c": 9438.71}, {"t": "12/01", "c": 9883.19}, {"t": "12/02", "c": 9626.8}, {"t": "12/03", "c": 10002.29}, {"t": "12/04", "c": 9362.48}, {"t": "12/07", "c": 8991.85}, {"t": "12/08", "c": 8933.82}, {"t": "12/09", "c": 9128.42}]}], "txf": {"name": "臺指期126", "ref": 38624.0, "points": [{"t": "15:01", "c": 38633.0}, {"t": "15:04", "c": 38657.0}, {"t": "15:07", "c": 38642.0}, {"t": "15:10", "c": 38698.0}, {"t": "15:13", "c": 38717.0}, {"t": "15:16", "c": 38699.0}, {"t": "15:19", "c": 38680.0}, {"t": "15:22", "c": 38687.0}, {"t": "15:25", "c": 38691.0}, {"t": "15:28", "c": 38688.0}, {"t": "15:31", "c": 38714.0}, {"t": "15:34", "c": 38700.0}, {"t": "15:37", "c": 38715.0}, {"t": "15:40", "c": 38688.0}, {"t": "15:43", "c": 38681.0}, {"t": "15:46", "c": 38675.0}, {"t": "15:49", "c": 38640.0}, {"t": "15:52", "c": 38668.0}, {"t": "15:55", "c": 38675.0}, {"t": "15:58", "c": 38693.0}, {"t": "16:01", "c": 38648.0}, {"t": "16:04", "c": 38634.0}, {"t": "16:07", "c": 38614.0}, {"t": "16:10", "c": 38614.0}, {"t": "16:13", "c": 38600.0}, {"t": "16:16", "c": 38607.0}, {"t": "16:19", "c": 38647.0}, {"t": "16:22", "c": 38631.0}, {"t": "16:25", "c": 38584.0}, {"t": "16:28", "c": 38564.0}, {"t": "16:31", "c": 38590.0}, {"t": "16:34", "c": 38617.0}, {"t": "16:37", "c": 38603.0}, {"t": "16:40", "c": 38613.0}, {"t": "16:43", "c": 38604.0}, {"t": "16:46", "c": 38618.0}, {"t": "16:49", "c": 38688.0}, {"t": "16:52", "c": 38670.0}, {"t": "16:55", "c": 38689.0}, {"t": "16:58", "c": 38690.0}, {"t": "17:01", "c": 38666.0}, {"t": "17:04", "c": 38675.0}, {"t": "17:07", "c": 38667.0}, {"t": "17:10", "c": 38641.0}, {"t": "17:13", "c": 38634.0}, {"t": "17:16", "c": 38640.0}, {"t": "17:19", "c": 38610.0}, {"t": "17:22", "c": 38607.0}, {"t": "17:25", "c": 38579.0}, {"t": "17:28", "c": 38537.0}, {"t": "17:31", "c": 38605.0}, {"t": "17:34", "c": 38609.0}, {"t": "17:37", "c": 38602.0}, {"t": "17:40", "c": 38644.0}, {"t": "17:43", "c": 38605.0}, {"t": "17:46", "c": 38617.0}, {"t": "17:49", "c": 38585.0}, {"t": "17:52", "c": 38581.0}, {"t": "17:55", "c": 38625.0}, {"t": "17:58", "c": 38618.0}, {"t": "18:01", "c": 38632.0}, {"t": "18:04", "c": 38624.0}, {"t": "18:07", "c": 38610.0}, {"t": "18:10", "c": 38615.0}, {"t": "18:13", "c": 38598.0}, {"t": "18:16", "c": 38573.0}, {"t": "18:19", "c": 38571.0}, {"t": "18:22", "c": 38590.0}, {"t": "18:25", "c": 38589.0}, {"t": "18:28", "c": 38572.0}, {"t": "18:31", "c": 38575.0}, {"t": "18:34", "c": 38576.0}, {"t": "18:37", "c": 38560.0}, {"t": "18:40", "c": 38558.0}, {"t": "18:43", "c": 38573.0}, {"t": "18:46", "c": 38581.0}, {"t": "18:49", "c": 38599.0}, {"t": "18:52", "c": 38600.0}, {"t": "18:55", "c": 38599.0}, {"t": "18:58", "c": 38603.0}, {"t": "19:01", "c": 38641.0}, {"t": "19:04", "c": 38615.0}, {"t": "19:07", "c": 38630.0}, {"t": "19:10", "c": 38622.0}, {"t": "19:13", "c": 38620.0}, {"t": "19:16", "c": 38627.0}, {"t": "19:19", "c": 38628.0}, {"t": "19:22", "c": 38628.0}, {"t": "19:25", "c": 38667.0}, {"t": "19:28", "c": 38676.0}, {"t": "19:31", "c": 38673.0}, {"t": "19:34", "c": 38660.0}, {"t": "19:37", "c": 38660.0}, {"t": "19:40", "c": 38645.0}, {"t": "19:43", "c": 38623.0}, {"t": "19:46", "c": 38612.0}, {"t": "19:49", "c": 38613.0}, {"t": "19:52", "c": 38648.0}, {"t": "19:55", "c": 38617.0}, {"t": "19:58", "c": 38607.0}, {"t": "20:01", "c": 38586.0}, {"t": "20:04", "c": 38610.0}, {"t": "20:07", "c": 38600.0}, {"t": "20:10", "c": 38610.0}, {"t": "20:13", "c": 38624.0}, {"t": "20:16", "c": 38631.0}, {"t": "20:19", "c": 38617.0}, {"t": "20:22", "c": 38626.0}, {"t": "20:25", "c": 38638.0}, {"t": "20:29", "c": 38636.0}, {"t": "20:32", "c": 38652.0}, {"t": "20:35", "c": 38681.0}, {"t": "20:38", "c": 38984.0}, {"t": "20:41", "c": 38953.0}, {"t": "20:44", "c": 39001.0}, {"t": "20:47", "c": 39006.0}, {"t": "20:50", "c": 39020.0}, {"t": "20:53", "c": 39018.0}, {"t": "20:56", "c": 38944.0}, {"t": "20:59", "c": 38953.0}, {"t": "21:02", "c": 38936.0}, {"t": "21:05", "c": 38921.0}, {"t": "21:08", "c": 38963.0}, {"t": "21:11", "c": 39014.0}, {"t": "21:14", "c": 39068.0}, {"t": "21:17", "c": 39027.0}, {"t": "21:20", "c": 39012.0}, {"t": "21:23", "c": 39024.0}, {"t": "21:26", "c": 39069.0}, {"t": "21:29", "c": 39057.0}, {"t": "21:32", "c": 39061.0}, {"t": "21:35", "c": 39002.0}, {"t": "21:38", "c": 39055.0}, {"t": "21:41", "c": 39063.0}, {"t": "21:44", "c": 39232.0}, {"t": "21:47", "c": 39355.0}, {"t": "21:50", "c": 39386.0}, {"t": "21:53", "c": 39360.0}, {"t": "21:56", "c": 39250.0}, {"t": "21:59", "c": 39215.0}, {"t": "22:02", "c": 39228.0}, {"t": "22:05", "c": 39205.0}, {"t": "22:08", "c": 39200.0}, {"t": "22:11", "c": 39200.0}, {"t": "22:14", "c": 39237.0}, {"t": "22:17", "c": 39246.0}, {"t": "22:20", "c": 39242.0}, {"t": "22:23", "c": 39145.0}, {"t": "22:26", "c": 39060.0}, {"t": "22:29", "c": 39082.0}, {"t": "22:32", "c": 39311.0}, {"t": "22:35", "c": 39304.0}, {"t": "22:38", "c": 39464.0}, {"t": "22:41", "c": 39406.0}, {"t": "22:44", "c": 39475.0}, {"t": "22:47", "c": 39310.0}, {"t": "22:50", "c": 39347.0}, {"t": "22:53", "c": 39287.0}, {"t": "22:56", "c": 39429.0}, {"t": "22:59", "c": 39357.0}, {"t": "23:02", "c": 39370.0}, {"t": "23:05", "c": 39424.0}, {"t": "23:08", "c": 39434.0}, {"t": "23:11", "c": 39457.0}, {"t": "23:14", "c": 39450.0}, {"t": "23:17", "c": 39397.0}, {"t": "23:19", "c": 39394.0}]}, "tsmc_fut": {"name": "台積電期貨126", "ref": 2115.0, "points": [{"t": "17:26", "c": 2113.0}, {"t": "17:27", "c": 2111.0}, {"t": "17:28", "c": 2111.0}, {"t": "17:29", "c": 2111.0}, {"t": "17:30", "c": 2111.0}, {"t": "17:31", "c": 2112.0}, {"t": "17:35", "c": 2114.0}, {"t": "17:36", "c": 2114.0}, {"t": "17:38", "c": 2115.0}, {"t": "17:39", "c": 2116.0}, {"t": "17:40", "c": 2116.0}, {"t": "17:41", "c": 2115.0}, {"t": "17:43", "c": 2115.0}, {"t": "17:45", "c": 2115.0}, {"t": "17:46", "c": 2116.0}, {"t": "17:47", "c": 2115.0}, {"t": "17:49", "c": 2114.0}, {"t": "17:52", "c": 2115.0}, {"t": "17:53", "c": 2116.0}, {"t": "17:57", "c": 2116.0}, {"t": "17:58", "c": 2114.0}, {"t": "17:59", "c": 2115.0}, {"t": "18:04", "c": 2116.0}, {"t": "18:06", "c": 2115.0}, {"t": "18:11", "c": 2115.0}, {"t": "18:12", "c": 2115.0}, {"t": "18:14", "c": 2114.0}, {"t": "18:15", "c": 2114.0}, {"t": "18:16", "c": 2114.0}, {"t": "18:19", "c": 2114.0}, {"t": "18:20", "c": 2114.0}, {"t": "18:23", "c": 2115.0}, {"t": "18:27", "c": 2113.0}, {"t": "18:31", "c": 2112.0}, {"t": "18:32", "c": 2113.0}, {"t": "18:33", "c": 2113.0}, {"t": "18:38", "c": 2112.0}, {"t": "18:39", "c": 2111.0}, {"t": "18:40", "c": 2111.0}, {"t": "18:41", "c": 2112.0}, {"t": "18:44", "c": 2112.0}, {"t": "18:49", "c": 2113.0}, {"t": "18:55", "c": 2113.0}, {"t": "19:01", "c": 2114.0}, {"t": "19:02", "c": 2115.0}, {"t": "19:04", "c": 2114.0}, {"t": "19:05", "c": 2115.0}, {"t": "19:08", "c": 2116.0}, {"t": "19:11", "c": 2116.0}, {"t": "19:15", "c": 2115.0}, {"t": "19:26", "c": 2115.0}, {"t": "19:31", "c": 2117.0}, {"t": "19:32", "c": 2116.0}, {"t": "19:47", "c": 2114.0}, {"t": "19:49", "c": 2113.0}, {"t": "19:55", "c": 2114.0}, {"t": "20:01", "c": 2113.0}, {"t": "20:06", "c": 2113.0}, {"t": "20:09", "c": 2114.0}, {"t": "20:20", "c": 2115.0}, {"t": "20:26", "c": 2115.0}, {"t": "20:31", "c": 2115.0}, {"t": "20:33", "c": 2115.0}, {"t": "20:34", "c": 2116.0}, {"t": "20:37", "c": 2122.0}, {"t": "20:38", "c": 2130.0}, {"t": "20:39", "c": 2132.0}, {"t": "20:40", "c": 2138.0}, {"t": "20:41", "c": 2129.0}, {"t": "20:42", "c": 2128.0}, {"t": "20:43", "c": 2132.0}, {"t": "20:44", "c": 2132.0}, {"t": "20:45", "c": 2134.0}, {"t": "20:46", "c": 2132.0}, {"t": "20:47", "c": 2132.0}, {"t": "20:48", "c": 2132.0}, {"t": "20:49", "c": 2132.0}, {"t": "20:50", "c": 2135.0}, {"t": "20:51", "c": 2134.0}, {"t": "20:52", "c": 2134.0}, {"t": "20:53", "c": 2134.0}, {"t": "20:54", "c": 2134.0}, {"t": "20:55", "c": 2133.0}, {"t": "20:56", "c": 2130.0}, {"t": "20:57", "c": 2131.0}, {"t": "20:59", "c": 2131.0}, {"t": "21:00", "c": 2132.0}, {"t": "21:01", "c": 2131.0}, {"t": "21:03", "c": 2131.0}, {"t": "21:06", "c": 2130.0}, {"t": "21:07", "c": 2131.0}, {"t": "21:08", "c": 2132.0}, {"t": "21:09", "c": 2138.0}, {"t": "21:10", "c": 2138.0}, {"t": "21:11", "c": 2137.0}, {"t": "21:12", "c": 2136.0}, {"t": "21:13", "c": 2137.0}, {"t": "21:14", "c": 2138.0}, {"t": "21:15", "c": 2139.0}, {"t": "21:16", "c": 2139.0}, {"t": "21:17", "c": 2138.0}, {"t": "21:18", "c": 2137.0}, {"t": "21:19", "c": 2137.0}, {"t": "21:20", "c": 2137.0}, {"t": "21:23", "c": 2136.0}, {"t": "21:24", "c": 2138.0}, {"t": "21:25", "c": 2139.0}, {"t": "21:26", "c": 2140.0}, {"t": "21:27", "c": 2138.0}, {"t": "21:28", "c": 2139.0}, {"t": "21:29", "c": 2138.0}, {"t": "21:30", "c": 2138.0}, {"t": "21:31", "c": 2139.0}, {"t": "21:32", "c": 2139.0}, {"t": "21:33", "c": 2137.0}, {"t": "21:34", "c": 2135.0}, {"t": "21:35", "c": 2135.0}, {"t": "21:38", "c": 2137.0}, {"t": "21:41", "c": 2138.0}, {"t": "21:44", "c": 2150.0}, {"t": "21:45", "c": 2158.0}, {"t": "21:46", "c": 2155.0}, {"t": "21:47", "c": 2155.0}, {"t": "21:48", "c": 2159.0}, {"t": "21:49", "c": 2160.0}, {"t": "21:50", "c": 2161.0}, {"t": "21:51", "c": 2162.0}, {"t": "21:52", "c": 2159.0}, {"t": "21:53", "c": 2158.0}, {"t": "21:54", "c": 2158.0}, {"t": "21:55", "c": 2155.0}, {"t": "21:56", "c": 2149.0}, {"t": "21:57", "c": 2149.0}, {"t": "21:58", "c": 2145.0}, {"t": "21:59", "c": 2147.0}, {"t": "22:00", "c": 2151.0}, {"t": "22:01", "c": 2148.0}, {"t": "22:02", "c": 2148.0}, {"t": "22:03", "c": 2149.0}, {"t": "22:04", "c": 2147.0}, {"t": "22:05", "c": 2145.0}, {"t": "22:06", "c": 2145.0}, {"t": "22:07", "c": 2146.0}, {"t": "22:09", "c": 2145.0}, {"t": "22:12", "c": 2144.0}, {"t": "22:13", "c": 2147.0}, {"t": "22:14", "c": 2147.0}, {"t": "22:17", "c": 2147.0}, {"t": "22:19", "c": 2147.0}, {"t": "22:20", "c": 2147.0}, {"t": "22:22", "c": 2144.0}, {"t": "22:23", "c": 2143.0}, {"t": "22:24", "c": 2143.0}, {"t": "22:26", "c": 2137.0}, {"t": "22:27", "c": 2138.0}, {"t": "22:28", "c": 2136.0}, {"t": "22:29", "c": 2136.0}, {"t": "22:30", "c": 2136.0}, {"t": "22:31", "c": 2141.0}, {"t": "22:32", "c": 2147.0}, {"t": "22:33", "c": 2144.0}, {"t": "22:34", "c": 2144.0}, {"t": "22:35", "c": 2144.0}, {"t": "22:36", "c": 2145.0}, {"t": "22:37", "c": 2151.0}, {"t": "22:38", "c": 2152.0}, {"t": "22:39", "c": 2149.0}, {"t": "22:40", "c": 2150.0}, {"t": "22:41", "c": 2150.0}, {"t": "22:42", "c": 2147.0}, {"t": "22:43", "c": 2154.0}, {"t": "22:44", "c": 2155.0}, {"t": "22:45", "c": 2153.0}, {"t": "22:46", "c": 2150.0}, {"t": "22:47", "c": 2143.0}, {"t": "22:48", "c": 2144.0}, {"t": "22:49", "c": 2144.0}, {"t": "22:50", "c": 2147.0}, {"t": "22:51", "c": 2144.0}, {"t": "22:52", "c": 2142.0}, {"t": "22:53", "c": 2141.0}, {"t": "22:54", "c": 2145.0}, {"t": "22:55", "c": 2150.0}, {"t": "22:56", "c": 2150.0}, {"t": "22:57", "c": 2148.0}, {"t": "22:58", "c": 2148.0}, {"t": "22:59", "c": 2144.0}, {"t": "23:00", "c": 2143.0}, {"t": "23:01", "c": 2147.0}, {"t": "23:02", "c": 2146.0}, {"t": "23:03", "c": 2149.0}, {"t": "23:04", "c": 2149.0}, {"t": "23:05", "c": 2150.0}, {"t": "23:06", "c": 2150.0}, {"t": "23:07", "c": 2149.0}, {"t": "23:09", "c": 2152.0}, {"t": "23:10", "c": 2154.0}, {"t": "23:11", "c": 2151.0}, {"t": "23:12", "c": 2151.0}, {"t": "23:13", "c": 2152.0}, {"t": "23:15", "c": 2151.0}, {"t": "23:16", "c": 2151.0}, {"t": "23:17", "c": 2151.0}, {"t": "23:18", "c": 2150.0}]}, "heavyweights": [{"code": "2330", "name": "台積電 (2330)", "daily": [{"t": "11/10", "c": 2285.0}, {"t": "11/11", "c": 2395.0}, {"t": "11/12", "c": 2340.0}, {"t": "11/13", "c": 2350.0}, {"t": "11/16", "c": 2215.0}, {"t": "11/17", "c": 2170.0}, {"t": "11/18", "c": 2175.0}, {"t": "11/19", "c": 2100.0}, {"t": "11/20", "c": 2000.0}, {"t": "11/23", "c": 2030.0}, {"t": "11/24", "c": 2230.0}, {"t": "11/25", "c": 2150.0}, {"t": "11/26", "c": 2145.0}, {"t": "11/27", "c": 2180.0}, {"t": "11/30", "c": 2280.0}, {"t": "12/01", "c": 2280.0}, {"t": "12/02", "c": 2310.0}, {"t": "12/03", "c": 2315.0}, {"t": "12/04", "c": 2260.0}, {"t": "12/07", "c": 2140.0}, {"t": "12/08", "c": 2130.0}, {"t": "12/09", "c": 2120.0}]}, {"code": "2317", "name": "鴻海 (2317)", "daily": [{"t": "11/10", "c": 241.5}, {"t": "11/11", "c": 242.0}, {"t": "11/12", "c": 240.0}, {"t": "11/13", "c": 241.0}, {"t": "11/16", "c": 218.5}, {"t": "11/17", "c": 219.0}, {"t": "11/18", "c": 221.0}, {"t": "11/19", "c": 220.5}, {"t": "11/20", "c": 210.0}, {"t": "11/23", "c": 206.0}, {"t": "11/24", "c": 226.5}, {"t": "11/25", "c": 206.5}, {"t": "11/26", "c": 216.5}, {"t": "11/27", "c": 219.0}, {"t": "11/30", "c": 227.5}, {"t": "12/01", "c": 226.5}, {"t": "12/02", "c": 224.0}, {"t": "12/03", "c": 228.0}, {"t": "12/04", "c": 223.0}, {"t": "12/07", "c": 214.0}, {"t": "12/08", "c": 217.0}, {"t": "12/09", "c": 215.5}]}, {"code": "2454", "name": "聯發科 (2454)", "daily": [{"t": "11/10", "c": 3830.0}, {"t": "11/11", "c": 3990.0}, {"t": "11/12", "c": 3850.0}, {"t": "11/13", "c": 4120.0}, {"t": "11/16", "c": 3795.0}, {"t": "11/17", "c": 3840.0}, {"t": "11/18", "c": 3940.0}, {"t": "11/19", "c": 3720.0}, {"t": "11/20", "c": 3350.0}, {"t": "11/23", "c": 3685.0}, {"t": "11/24", "c": 4050.0}, {"t": "11/25", "c": 3645.0}, {"t": "11/26", "c": 3705.0}, {"t": "11/27", "c": 3680.0}, {"t": "11/30", "c": 3995.0}, {"t": "12/01", "c": 4160.0}, {"t": "12/02", "c": 3925.0}, {"t": "12/03", "c": 3995.0}, {"t": "12/04", "c": 3850.0}, {"t": "12/07", "c": 3725.0}, {"t": "12/08", "c": 3775.0}, {"t": "12/09", "c": 3605.0}]}, {"code": "2308", "name": "台達電 (2308)", "daily": [{"t": "11/10", "c": 1275.0}, {"t": "11/11", "c": 1295.0}, {"t": "11/12", "c": 1240.0}, {"t": "11/13", "c": 1240.0}, {"t": "11/16", "c": 1120.0}, {"t": "11/17", "c": 1055.0}, {"t": "11/18", "c": 1060.0}, {"t": "11/19", "c": 1000.0}, {"t": "11/20", "c": 900.0}, {"t": "11/23", "c": 990.0}, {"t": "11/24", "c": 1085.0}, {"t": "11/25", "c": 1055.0}, {"t": "11/26", "c": 1120.0}, {"t": "11/27", "c": 1125.0}, {"t": "11/30", "c": 1165.0}, {"t": "12/01", "c": 1165.0}, {"t": "12/02", "c": 1125.0}, {"t": "12/03", "c": 1235.0}, {"t": "12/04", "c": 1200.0}, {"t": "12/07", "c": 1080.0}, {"t": "12/08", "c": 1075.0}, {"t": "12/09", "c": 1040.0}]}, {"code": "2382", "name": "廣達 (2382)", "daily": [{"t": "11/10", "c": 298.5}, {"t": "11/11", "c": 298.0}, {"t": "11/12", "c": 278.5}, {"t": "11/13", "c": 276.5}, {"t": "11/16", "c": 264.5}, {"t": "11/17", "c": 262.5}, {"t": "11/18", "c": 265.0}, {"t": "11/19", "c": 262.5}, {"t": "11/20", "c": 252.0}, {"t": "11/23", "c": 257.0}, {"t": "11/24", "c": 282.5}, {"t": "11/25", "c": 261.0}, {"t": "11/26", "c": 281.0}, {"t": "11/27", "c": 278.0}, {"t": "11/30", "c": 277.5}, {"t": "12/01", "c": 276.5}, {"t": "12/02", "c": 273.5}, {"t": "12/03", "c": 278.0}, {"t": "12/04", "c": 270.0}, {"t": "12/07", "c": 262.0}, {"t": "12/08", "c": 266.5}, {"t": "12/09", "c": 268.5}]}]};
+    const PALETTE = ['#38bdf8', '#f59e0b', '#a78bfa', '#f472b6', '#34d399'];
+
+    const commonGrid = { color: 'rgba(148, 163, 184, 0.12)' };
+    const commonTick = { color: '#94a3b8', font: { size: 11 } };
+
+    function normalizeSeries(pts) {
+      if (!pts || !pts.length) return [];
+      const base = pts[0].c;
+      if (!base) return pts.map(() => 0);
+      return pts.map(p => +(((p.c - base) / base) * 100).toFixed(2));
+    }
+
+    // 1. US Indices Chart
+    let usChartInst = null;
+    function renderUsChart(mode) {
+      const ctx = document.getElementById('usChart');
+      if (!ctx) return;
+      if (usChartInst) usChartInst.destroy();
+      const seriesList = DATA.us_indices.map((idx, i) => {
+        const pts = (mode === 'intraday' && idx.intraday && idx.intraday.length >= 2) ? idx.intraday : idx.daily;
+        return {
+          label: idx.name,
+          pts,
+          color: PALETTE[i % PALETTE.length]
+        };
+      });
+      // Pick longest label axis
+      const longest = seriesList.reduce((a, b) => (b.pts.length > a.pts.length ? b : a), seriesList[0]);
+      const labels = (longest && longest.pts) ? longest.pts.map(p => p.t) : [];
+      const datasets = seriesList.map(s => ({
+        label: s.label,
+        data: normalizeSeries(s.pts),
+        borderColor: s.color,
+        backgroundColor: s.color,
+        borderWidth: 2.2,
+        pointRadius: 0,
+        tension: 0.25
+      }));
+
+      usChartInst = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#e2e8f0', boxWidth: 12 } },
+            tooltip: {
+              callbacks: {
+                label: (c) => `${c.dataset.label}: ${c.parsed.y > 0 ? '+' : ''}${c.parsed.y}%`
+              }
+            }
+          },
+          scales: {
+            x: { grid: commonGrid, ticks: { ...commonTick, maxTicksLimit: 10 } },
+            y: {
+              grid: commonGrid,
+              ticks: { ...commonTick, callback: v => (v > 0 ? '+' : '') + v + '%' }
+            }
+          }
+        }
+      });
+    }
+
+    document.querySelectorAll('#usChartTabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#usChartTabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderUsChart(btn.dataset.mode);
+      });
+    });
+    renderUsChart('intraday');
+
+    // 2. TAIFEX Night Session 1-min Chart
+    let nightChartInst = null;
+    function renderNightChart(key) {
+      const ctx = document.getElementById('nightChart');
+      if (!ctx) return;
+      if (nightChartInst) nightChartInst.destroy();
+      const obj = DATA[key] || {};
+      const pts = obj.points || [];
+      const ref = obj.ref;
+      document.getElementById('nightChartTitle').textContent =
+        `${obj.name || '夜盤'} 1 分鐘走勢圖（虛線 = 參考價 ${ref ?? '—'}）`;
+
+      const labels = pts.map(p => p.t);
+      const values = pts.map(p => p.c);
+      const lastVal = values.length ? values[values.length - 1] : ref;
+      const isUp = (ref != null && lastVal != null) ? lastVal >= ref : true;
+      const lineColor = isUp ? '#f87171' : '#34d399';
+      const fillColor = isUp ? 'rgba(248, 113, 113, 0.14)' : 'rgba(52, 211, 153, 0.14)';
+
+      const datasets = [{
+        label: obj.name || '成交價',
+        data: values,
+        borderColor: lineColor,
+        backgroundColor: fillColor,
+        fill: true,
+        borderWidth: 2.2,
+        pointRadius: 0,
+        tension: 0.15
+      }];
+
+      if (ref != null && labels.length) {
+        datasets.push({
+          label: '參考價',
+          data: labels.map(() => ref),
+          borderColor: 'rgba(148, 163, 184, 0.65)',
+          borderDash: [5, 5],
+          borderWidth: 1.4,
+          pointRadius: 0,
+          fill: false
+        });
+      }
+
+      nightChartInst = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#e2e8f0', boxWidth: 12 } },
+            tooltip: {
+              callbacks: {
+                label: (c) => {
+                  const v = c.parsed.y;
+                  if (c.datasetIndex === 0 && ref) {
+                    const d = +(v - ref).toFixed(1);
+                    const pct = +(((v - ref) / ref) * 100).toFixed(2);
+                    return `${c.dataset.label}: ${v.toLocaleString()} (${d >= 0 ? '+' : ''}${d} / ${pct >= 0 ? '+' : ''}${pct}%)`;
+                  }
+                  return `${c.dataset.label}: ${v.toLocaleString()}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { grid: commonGrid, ticks: { ...commonTick, maxTicksLimit: 10 } },
+            y: { grid: commonGrid, ticks: commonTick }
+          }
+        }
+      });
+    }
+
+    document.querySelectorAll('#nightChartTabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#nightChartTabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderNightChart(btn.dataset.sym);
+      });
+    });
+    renderNightChart('txf');
+
+    // 3. Taiwan 5 Heavyweights 1-Month Comparison Chart
+    (function renderHwChart() {
+      const ctx = document.getElementById('hwChart');
+      if (!ctx || !DATA.heavyweights.length) return;
+      const longest = DATA.heavyweights.reduce((a, b) => (b.daily.length > a.daily.length ? b : a), DATA.heavyweights[0]);
+      const labels = longest.daily.map(p => p.t);
+      const datasets = DATA.heavyweights.map((hw, i) => ({
+        label: hw.name,
+        data: normalizeSeries(hw.daily),
+        borderColor: PALETTE[i % PALETTE.length],
+        backgroundColor: PALETTE[i % PALETTE.length],
+        borderWidth: 2.2,
+        pointRadius: 0,
+        tension: 0.25
+      }));
+      new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#e2e8f0', boxWidth: 12 } },
+            tooltip: {
+              callbacks: {
+                label: (c) => `${c.dataset.label}: ${c.parsed.y > 0 ? '+' : ''}${c.parsed.y}%`
+              }
+            }
+          },
+          scales: {
+            x: { grid: commonGrid, ticks: { ...commonTick, maxTicksLimit: 10 } },
+            y: {
+              grid: commonGrid,
+              ticks: { ...commonTick, callback: v => (v > 0 ? '+' : '') + v + '%' }
+            }
+          }
+        }
+      });
+    })();
+
+    // 4. News source filter
+    document.querySelectorAll('#newsFilterTabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#newsFilterTabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const src = btn.dataset.src;
+        document.querySelectorAll('#rssNewsList li').forEach(li => {
+          li.style.display = (src === 'ALL' || li.dataset.src === src) ? 'flex' : 'none';
+        });
+      });
+    });
+  </script>
+</body>
+</html>
